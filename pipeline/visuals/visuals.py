@@ -7,10 +7,12 @@ Needs script.txt, voice.mp3 and meta.json in the folder. Style comes from the
 "Visual settings" section of the channel profile. Writes video.mp4 (not committed:
 videos go to cloud storage) and records video_seconds in meta.json.
 """
-import argparse, array, importlib, json, math, re, subprocess, sys, tempfile, textwrap
+import argparse, array, importlib, json, math, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+import textsplit  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
          "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
@@ -24,24 +26,40 @@ def setting(profile, name, default):
     return m.group(1).strip() if m else default
 
 
-def chunks(text, max_words):
-    """Split at punctuation, merge short pieces within a sentence, balance long ones."""
-    pieces = re.split(r"(?<=[.!?,;:])\s+", " ".join(text.split()))
-    merged = []
-    for p in pieces:
-        if merged and not re.search(r"[.!?]$", merged[-1]) and len((merged[-1] + " " + p).split()) <= max_words:
-            merged[-1] += " " + p
-        else:
-            merged.append(p)
-    out = []
-    for p in merged:
-        words = p.split()
-        if not words:
-            continue
-        n = -(-len(words) // max_words)
-        size = -(-len(words) // n)
-        out += [" ".join(words[i:i + size]) for i in range(0, len(words), size)]
-    return out
+FONT_FAMILY = {"DejaVuSans-Bold": "DejaVu Sans", "LiberationSans-Bold": "Liberation Sans",
+               "FreeSansBold": "FreeSans", "Arial Bold": "Arial", "arialbd": "Arial"}
+
+
+def ass_color(hex_rgb, alpha="00"):
+    r, g, b = hex_rgb[0:2], hex_rgb[2:4], hex_rgb[4:6]
+    return f"&H{alpha}{b}{g}{r}&"
+
+
+def ass_time(sec):
+    cs = int(round(sec * 100))
+    return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
+
+
+def build_ass(timing, total, size, family, fsize, fg, accent, y):
+    """Captions as ASS: each chunk pops in, unspoken words are dim, each word lights up as it is spoken."""
+    w, h = size.split("x")
+    out = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 0", "",
+           "[V4+ Styles]",
+           "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,"
+           "StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding",
+           f"Style: Cap,{family},{fsize},{ass_color(fg)},{ass_color(fg, '99')},&H00000000&,&H80000000&,-1,0,0,0,100,100,0,0,1,3,0,5,70,70,0,1",
+           "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
+    for i, c in enumerate(timing):
+        end = timing[i + 1]["start"] if i + 1 < len(timing) else total + 0.5
+        bounds = [c["start"]] + [wd["end"] for wd in c["words"]]
+        tags = ""
+        for j, wd in enumerate(c["words"]):
+            cs = max(1, int(round(bounds[j + 1] * 100)) - int(round(bounds[j] * 100)))
+            tags += f"{{\\k{cs}}}{wd['w']} "
+        hook = f"\\1c{ass_color(accent)}" if i == 0 else ""
+        pop = f"\\an5\\pos({int(w) // 2},{y})\\fad(90,60)\\fscx88\\fscy88\\t(0,160,\\fscx100\\fscy100){hook}"
+        out.append(f"Dialogue: 0,{ass_time(c['start'])},{ass_time(end)},Cap,,0,0,0,,{{{pop}}}{tags.strip()}")
+    return "\n".join(out) + "\n"
 
 
 def envelope(audio, fps, n):
@@ -83,7 +101,6 @@ def main():
     bg, fg, accent = (setting(profile, k, d) for k, d in
                       (("Background", "0B0B10"), ("Text color", "F5F5F5"), ("Accent color", "FFC857")))
     fsize = int(setting(profile, "Font size", "84"))
-    width = int(setting(profile, "Max line chars", "18"))
     per = int(setting(profile, "Chunk words", "8"))
     font = next((f for f in FONTS if Path(f).is_file()), None) or sys.exit("no usable bold font found in FONTS")
 
@@ -105,28 +122,27 @@ def main():
             sys.exit(f"cast must name characters from cast.json {sorted(specs)}; got {names}")
         char_size = min(char_size, int(size.split("x")[0]) // len(names))
 
-    parts = chunks((folder / "script.txt").read_text(), per)
-    if not parts:
+    tf = folder / "timing.json"
+    if tf.is_file():
+        timing = json.loads(tf.read_text())["chunks"]
+    else:
+        print("warn: no timing.json, estimating caption timing", file=sys.stderr)
+        parts = textsplit.chunks((folder / "script.txt").read_text(), per)
+        total_est = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                          str(folder / "voice.mp3")], check=True, capture_output=True, text=True).stdout)
+        timing = textsplit.estimated_timing(parts, total_est)
+    if not timing:
         sys.exit("script.txt is empty")
     total = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                   str(folder / "voice.mp3")], check=True, capture_output=True, text=True).stdout)
     tail = 0.6
-    weights = [len(p.split()) for p in parts]
-    scale = total / sum(weights)
+    starts = [c["start"] for c in timing]
+    family = FONT_FAMILY.get(Path(font).stem, "DejaVu Sans")
 
     with tempfile.TemporaryDirectory() as tmp:
-        filters, t, starts = [], 0.0, []
-        for i, (part, w) in enumerate(zip(parts, weights)):
-            start, end = t, t + w * scale if i < len(parts) - 1 else total + tail
-            t = end
-            starts.append(start)
-            tf = Path(tmp) / f"c{i}.txt"
-            tf.write_text(textwrap.fill(part, width))
-            color = accent if i == 0 else fg
-            filters.append(
-                f"drawtext=fontfile='{esc_path(font)}':textfile='{esc_path(tf)}':fontsize={fsize}:fontcolor=0x{color}:"
-                f"alpha='min(1,(t-{start:.3f})/0.25)':text_align=center:line_spacing=18:"
-                f"x=(w-text_w)/2:y=(h-text_h)/2:enable='between(t,{start:.3f},{end:.3f})'")
+        ass = Path(tmp) / "captions.ass"
+        ass.write_text(build_ass(timing, total, size, family, fsize, fg, accent, int(size.split("x")[1]) * 45 // 100))
+        filters = [f"subtitles=filename='{esc_path(ass)}':fontsdir='{esc_path(Path(font).parent)}'"]
         if bar:
             filters.append(f"drawbox=x=0:y=ih-16:w='iw*min(1,t/{total:.3f})':h=16:color=0x{accent}@0.9:t=fill")
         w_, h_ = size.split("x")
@@ -167,9 +183,9 @@ def main():
             if r.returncode:
                 sys.exit("ffmpeg failed:\n" + r.stderr[-800:])
 
-    meta.update({"video_seconds": round(total + tail, 2), "video_size": size, "chunks": len(parts), "cast": names if char_name == "cast" else []})
+    meta.update({"video_seconds": round(total + tail, 2), "video_size": size, "chunks": len(timing), "cast": names if char_name == "cast" else []})
     (folder / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
-    print(f"Saved {out} ({len(parts)} chunks, {total + tail:.1f}s, {size})")
+    print(f"Saved {out} ({len(timing)} chunks, {total + tail:.1f}s, {size})")
 
 
 if __name__ == "__main__":

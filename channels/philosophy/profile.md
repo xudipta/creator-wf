@@ -64,8 +64,7 @@ Machine-read by `pipeline/visuals/visuals.py`. Colours are hex without `#`.
 - Text color: F5F5F5
 - Accent color: FFC857
 - Font size: 84
-- Max line chars: 18
-- Chunk words: 8
+- Chunk words: 10
 
 ## Posting
 Machine-read by `pipeline/package/package.py`. The owner posts each video by hand on every platform listed.

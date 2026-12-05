@@ -10,10 +10,10 @@
   ],
   "voice_engine": "kokoro",
   "voice": "am_michael",
-  "voice_seconds": 40.57,
-  "video_seconds": 41.17,
+  "voice_seconds": 42.34,
+  "video_seconds": 42.94,
   "video_size": "1080x1920",
-  "chunks": 19,
+  "chunks": 16,
   "issue": 13,
   "status": "ready"
 }
