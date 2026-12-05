@@ -58,6 +58,9 @@ Machine-read by `pipeline/visuals/visuals.py`. Colours are hex without `#`.
 - Background style: gradient
 - Background motion: 0.12
 - Progress bar: yes
+- Character: thinker
+- Character size: 760
+- Character body: 5B4BB5
 - Text color: F5F5F5
 - Accent color: FFC857
 - Font size: 84

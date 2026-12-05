@@ -7,10 +7,11 @@ Needs script.txt, voice.mp3 and meta.json in the folder. Style comes from the
 "Visual settings" section of the channel profile. Writes video.mp4 (not committed:
 videos go to cloud storage) and records video_seconds in meta.json.
 """
-import argparse, json, re, subprocess, sys, tempfile, textwrap
+import argparse, array, importlib, json, math, re, subprocess, sys, tempfile, textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
          "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
          "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
@@ -43,6 +44,26 @@ def chunks(text, max_words):
     return out
 
 
+def envelope(audio, fps, n):
+    """Per-frame narration loudness 0..1 from the audio file (fast attack, slow release)."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(audio), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"],
+                         check=True, capture_output=True).stdout
+    pcm = array.array("h")
+    pcm.frombytes(raw[: len(raw) // 2 * 2])
+    win = 8000 // fps
+    rms = []
+    for i in range(n):
+        seg = pcm[i * win:(i + 1) * win]
+        rms.append(math.sqrt(sum(x * x for x in seg) / len(seg)) if seg else 0.0)
+    ref = sorted(rms)[int(len(rms) * 0.95)] or 1.0
+    out, cur = [], 0.0
+    for r in rms:
+        v = min(1.0, r / ref)
+        cur = v if v > cur else cur * 0.6 + v * 0.4
+        out.append(cur)
+    return out
+
+
 def esc_path(p):
     return str(p).replace("\\", "/").replace(":", "\\:")
 
@@ -70,6 +91,10 @@ def main():
     bg2 = setting(profile, "Background 2", bg)
     motion = setting(profile, "Background motion", "0.1")
     bar = setting(profile, "Progress bar", "no").lower() == "yes"
+    char_name = setting(profile, "Character", "none")
+    char_size = int(setting(profile, "Character size", "760"))
+    char_colors = {"body": setting(profile, "Character body", "5B4BB5"), "skin": fg,
+                   "ink": bg, "glow": setting(profile, "Character glow", accent)}
 
     parts = chunks((folder / "script.txt").read_text(), per)
     if not parts:
@@ -102,12 +127,34 @@ def main():
         else:
             source = f"color=c=0x{bg}:s={size}:r=30:d={dur}"
         out = folder / "video.mp4"
-        cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", source,
-               "-i", str(folder / "voice.mp3"), "-vf", ",".join(filters),
-               "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(out)]
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        if r.returncode:
-            sys.exit("ffmpeg failed:\n" + r.stderr[-800:])
+        tail_args = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(out)]
+        fps = 30
+        if char_name != "none":
+            char = importlib.import_module(f"characters.{char_name}")
+            n = math.ceil((total + tail) * fps)
+            level = envelope(folder / "voice.mp3", fps, n)
+            graph = (f"[0:v][2:v]overlay=x=(W-w)/2:y=H-h-40:shortest=1[b];[b]{','.join(filters)}[v]")
+            err = Path(tmp) / "ffmpeg.log"
+            cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", source, "-i", str(folder / "voice.mp3"),
+                   "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{char_size}x{char_size}", "-r", str(fps), "-i", "-",
+                   "-filter_complex", graph, "-map", "[v]", "-map", "1:a"] + tail_args
+            with open(err, "w") as ef:
+                proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=ef)
+                try:
+                    for i in range(n):
+                        proc.stdin.write(char.draw(i / fps, level[i], char_size, char_colors).tobytes())
+                    proc.stdin.close()
+                except BrokenPipeError:
+                    pass
+                code = proc.wait()
+            if code:
+                sys.exit("ffmpeg failed:\n" + err.read_text()[-800:])
+        else:
+            cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", source, "-i", str(folder / "voice.mp3"),
+                   "-vf", ",".join(filters)] + tail_args
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode:
+                sys.exit("ffmpeg failed:\n" + r.stderr[-800:])
 
     meta.update({"video_seconds": round(total + tail, 2), "video_size": size, "chunks": len(parts)})
     (folder / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")

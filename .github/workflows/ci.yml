@@ -41,7 +41,7 @@ jobs:
           if [ -n "$big" ]; then echo "::error::Files over 5 MB (store videos in cloud storage): $big"; exit 1; fi
 
       - name: Install test tools
-        run: sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg python3-pil
 
       - name: Offline tests
         run: |
