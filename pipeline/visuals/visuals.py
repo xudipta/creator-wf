@@ -158,7 +158,10 @@ def main():
         if char_name == "cast":
             char = importlib.import_module("characters.cast")
             n = math.ceil((total + tail) * fps)
-            pulse = lambda x: max([math.exp(-(x - st) * 5) for st in starts if 0 <= x - st < 1.2] or [0.0])
+            def beat_at(x):
+                idx = max([k for k, st in enumerate(starts) if st <= x] or [0])
+                nxt = starts[idx + 1] if idx + 1 < len(starts) else total
+                return {"idx": idx, "since": max(0.0, x - starts[idx]), "dur": max(0.3, nxt - starts[idx])}
             level = envelope(folder / "voice.mp3", fps, n)
             graph = (f"[0:v][2:v]overlay=x=(W-w)/2:y=H-h-40:shortest=1[b];[b]{','.join(filters)}[v]")
             err = Path(tmp) / "ffmpeg.log"
@@ -169,7 +172,7 @@ def main():
                 proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=ef)
                 try:
                     for i in range(n):
-                        proc.stdin.write(char.render_strip(specs, names, i / fps, level[i], char_size, pulse(i / fps)).tobytes())
+                        proc.stdin.write(char.render_strip(specs, names, i / fps, level[i], char_size, beat_at(i / fps)).tobytes())
                     proc.stdin.close()
                 except BrokenPipeError:
                     pass

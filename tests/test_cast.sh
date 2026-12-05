@@ -12,7 +12,10 @@ for f in glob.glob("channels/*/cast.json"):
     specs = json.load(open(f))
     for name, spec in specs.items():
         assert not cast.validate(name, spec), cast.validate(name, spec)
-    strip = cast.render_strip(specs, list(specs), 1.0, 0.5, 120, 0.5)
+    for idx in range(8):  # every action must render without error
+        for since in (0.0, 0.5):
+            cast.render_strip(specs, list(specs), 1.0, 0.5, 96, {"idx": idx, "since": since, "dur": 2.0})
+    strip = cast.render_strip(specs, list(specs), 1.0, 0.5, 120, {"idx": 0, "since": 0.2, "dur": 2.0})
     assert strip.size == (120 * len(specs), 120), strip.size
     assert strip.getbbox(), "empty render"
     n += len(specs)
