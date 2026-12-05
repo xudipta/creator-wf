@@ -4,12 +4,12 @@
   "date": "2026-12-05",
   "words": 109,
   "idea": "Ship of Theseus applied to personal debt",
-  "voice_engine": "espeak",
-  "voice": "en-us+m3",
-  "voice_seconds": 39.29,
-  "video_seconds": 39.89,
+  "voice_engine": "kokoro",
+  "voice": "am_michael",
+  "voice_seconds": 40.57,
+  "video_seconds": 41.17,
   "video_size": "1080x1920",
   "chunks": 19,
   "issue": 13,
-  "status": "blocked"
+  "status": "ready"
 }

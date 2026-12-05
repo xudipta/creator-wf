@@ -1,9 +1,6 @@
 # Review: philosophy / demo
 
-Status: **blocked**
-
-## Problems (fix before upload)
-- voice engine was espeak, profile requires edge
+Status: **ready**
 
 ## Notes
 - Video not uploaded to cloud storage yet: no link recorded (use --video-url).
@@ -24,8 +21,8 @@ Identity is flexible. Debt is not.
 
 - Date: 2026-12-05
 - Words: 109
-- Voice: espeak / en-us+m3, 39.29s
-- Video: 1080x1920, 39.89s
+- Voice: kokoro / am_michael, 40.57s
+- Video: 1080x1920, 41.17s
 - Video link: not set
 - Source idea: #13
 
