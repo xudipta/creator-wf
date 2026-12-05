@@ -1,0 +1,15 @@
+{
+  "channel": "philosophy",
+  "slug": "demo",
+  "date": "2026-12-05",
+  "words": 109,
+  "idea": "Ship of Theseus applied to personal debt",
+  "voice_engine": "espeak",
+  "voice": "en-us+m3",
+  "voice_seconds": 39.29,
+  "video_seconds": 39.89,
+  "video_size": "1080x1920",
+  "chunks": 19,
+  "issue": 13,
+  "status": "blocked"
+}
