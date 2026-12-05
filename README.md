@@ -8,7 +8,7 @@ An idea-to-video pipeline for YouTube Shorts and Instagram Reels. You file an id
 |---|---|---|
 | cat-comedy | Instagram, YouTube Shorts | Animated comedy stories with a recurring cat family |
 | cat-infographics | Instagram, YouTube Shorts | Short informative cat facts in infographic style |
-| philosophy | YouTube Shorts, Instagram Reels, X | Absurd ideas and philosophical points of view, with a consistent generated voice |
+| philosophy (Sir Poddar Thoughts) | YouTube Shorts, Instagram Reels, X | Absurd ideas and philosophical points of view, with a consistent generated voice |
 
 All content is in English, aimed at adults and general cat lovers who enjoy humour.
 

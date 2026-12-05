@@ -1,9 +1,10 @@
 """Parameter-driven character renderer (Pillow). Characters are data, not code:
 a channel describes them in channels/<channel>/cast.json and this module draws them.
 
-render_strip(specs, names, t, level, size, pulse) -> RGBA image (len(names)*size wide).
-The first name speaks (mouth follows `level`, 0..1); the others react (`pulse`, 0..1,
-spikes at each new line). See channels/philosophy/characters.md for the vocabulary.
+render_strip(specs, names, t, level, size, beat) -> RGBA image (len(names)*size wide).
+The first name speaks (mouth follows `level`, 0..1, and it gestures); the others react.
+`beat` = {"idx": caption line number, "since": seconds into the line, "dur": line length};
+each new line triggers a new action per character (nod, tilt, chin, shrug, lean, surprise, laugh). See channels/philosophy/characters.md for the vocabulary.
 """
 import math
 import zlib
@@ -21,6 +22,30 @@ def _rgb(h):
 
 def _shade(c, k):
     return tuple(max(0, min(255, int(v * k))) for v in c)
+
+
+SPEAKER_ACTIONS = ["beat", "point", "beat", "chin", "beat", "open"]
+REACTOR_ACTIONS = ["nod", "tilt", "chin", "shrug", "lean", "surprise", "laugh", "nod"]
+REST = ((.30, .88), (.28, 1.02))
+# (elbow, hand) offsets from the centre line, viewer-right arm; the other arm mirrors it.
+POSES = {"point": ((.36, .80), (.32, .44)), "chin": ((.27, .88), (.07, .62)),
+         "open": ((.36, .84), (.42, .72)), "shrug": ((.37, .80), (.42, .70)),
+         "surprise": ((.32, .70), (.24, .46)), "laugh": ((.27, .88), (.08, .84))}
+BOTH = {"open", "shrug", "surprise"}
+
+
+def _ease(x):
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def _lerp(a, b, k):
+    return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+
+
+def pick_action(name, speaking, idx):
+    seed = zlib.crc32(f"{name}:{idx}".encode())
+    return SPEAKER_ACTIONS[idx % len(SPEAKER_ACTIONS)] if speaking else REACTOR_ACTIONS[seed % len(REACTOR_ACTIONS)]
 
 
 def validate(name, spec):
@@ -41,7 +66,7 @@ def validate(name, spec):
     return bad
 
 
-def draw_character(spec, name, t, level, size, speaking, pulse):
+def draw_character(spec, name, t, level, size, speaking, beat):
     S = size * SS
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -51,14 +76,38 @@ def draw_character(spec, name, t, level, size, speaking, pulse):
     acc = set(spec.get("accessories", []))
     seed = zlib.crc32(name.encode())
     ph = (seed % 628) / 100
+    since, dur, idx = beat["since"], beat["dur"], beat["idx"]
+    pulse = 0.0 if speaking else math.exp(-since * 5)
+    action = pick_action(name, speaking, idx)
+    w = 1.0 if action == "beat" else (0.0 if action == "none" else _ease(min(since / .25, (dur - since) / .35)))
     bob = math.sin(t * 2.0 + ph) * .012 + pulse * .012
-    hx = .5 + math.sin(t * .9 + ph) * .01
+    sx = shoulder = brow_lift = mouth_open = 0.0
+    eye_open = 1.0
+    widen = 1 + pulse * .2
+    tilt_x = 0.0
+    if action == "nod":
+        bob += math.sin(since * 14) * .018 * w
+    elif action == "tilt":
+        tilt_x, brow_lift = .028 * w, .01 * w
+    elif action == "lean":
+        bob -= .03 * w
+        widen += .1 * w
+    elif action == "shrug":
+        shoulder, brow_lift = -.02 * w, .02 * w
+    elif action == "surprise":
+        widen += .4 * w
+        mouth_open, brow_lift = .035 * w, .03 * w
+    elif action == "laugh":
+        sx = math.sin(t * 34) * .006 * w
+        mouth_open = (.03 + .025 * abs(math.sin(t * 16))) * w
+        eye_open = 1 - .55 * w
+    hx = .5 + math.sin(t * .9 + ph) * .01 + tilt_x
     hy = .38
     rx, ry = HEADS[spec["head"]]
     b = spec.get("body", .66)
 
     def P(x, y):
-        return (x * S, (y + bob) * S)
+        return ((x + sx) * S, (y + bob) * S)
 
     def ell(cx, cy, w, h, fill=None, outline=None, width=1):
         a, c = P(cx - w, cy - h), P(cx + w, cy + h)
@@ -68,7 +117,7 @@ def draw_character(spec, name, t, level, size, speaking, pulse):
         d.line([P(*p), P(*q)], fill=color, width=max(1, int(S * w)))
 
     # torso
-    a, c = P(.5 - b / 2, .66), P(.5 + b / 2, 1.3)
+    a, c = P(.5 - b / 2, .66 + shoulder), P(.5 + b / 2, 1.3)
     d.rounded_rectangle([a[0], a[1], c[0], c[1]], radius=S * .14, fill=body)
     if "hood" in acc:  # hood worn down: a bunched ring behind the neck, plus drawstrings
         ell(.5, .66, .27, .09, fill=collar)
@@ -115,17 +164,16 @@ def draw_character(spec, name, t, level, size, speaking, pulse):
     period = 3.0 + (seed % 10) / 7
     blink = ((t + ph) % period) < .15
     lx, ly = math.sin(t * .7 + ph) * .014, math.sin(t * .43 + ph) * .008
-    widen = 1 + pulse * .2
     for s in (-1, 1):
         ex, ey = hx + s * .085, .375
         if spec["eyes"] == "dot":
-            ell(ex, ey, .03, .038 * (.15 if blink else widen), fill=ink)
+            ell(ex, ey, .03, .038 * (.15 if blink else widen * eye_open), fill=ink)
             if not blink:
                 ell(ex - .008, ey - .012, .009, .009, fill=(255, 255, 255))
         else:
             big = spec["eyes"] == "big"
             w, h = (.072, .09) if big else (.06, .07)
-            ell(ex, ey, w, h * (.12 if blink else widen), fill=(255, 255, 255))
+            ell(ex, ey, w, h * (.12 if blink else widen * eye_open), fill=(255, 255, 255))
             if not blink:
                 pr = .042 if big else .026
                 ell(ex + lx, ey + ly, pr, pr, fill=ink)
@@ -139,7 +187,7 @@ def draw_character(spec, name, t, level, size, speaking, pulse):
         for s in (-1, 1):
             line((hx + s * .163, .365), (hx + s * rx, .39), ink, .007)
     # brows
-    lift = level * .01 + pulse * .025
+    lift = level * .01 + pulse * .025 + brow_lift
     y0 = .285 - lift
     for s in (-1, 1):
         bx = hx + s * .085
@@ -158,6 +206,8 @@ def draw_character(spec, name, t, level, size, speaking, pulse):
     my = .525 if "mustache" in acc else .505
     if speaking:
         ell(hx, my, .04, .006 + level * .05, fill=ink)
+    elif mouth_open > .004:
+        ell(hx, my, .04, .006 + mouth_open, fill=ink)
     elif spec["mouth"] == "smirk":
         line((hx - .035, my), (hx + .02, my), ink, .011)
         line((hx + .02, my), (hx + .05, my - .02), ink, .011)
@@ -170,12 +220,41 @@ def draw_character(spec, name, t, level, size, speaking, pulse):
     if spec["hair"] in ("bob", "spiky"):
         a, c = P(hx - rx, hy - ry), P(hx + rx, hy + ry)
         d.chord([a[0], a[1], c[0], c[1]], 220, 320, fill=hair)
+    # arms and hands, drawn last so hands can sit in front of the face
+    side = 1 if zlib.crc32(f"{name}:{idx}".encode()) % 2 else -1
+    sleeve, sleeve_edge = body, _shade(body, .72)
+    for s in (1, -1):
+        if action == "beat":
+            if s == side:
+                wobble = math.sin(t * 7 + ph)
+                pose = ((.34, .84), (.34 + .02 * wobble, .80 - .12 * level))
+            else:
+                pose = REST
+            k = 1.0
+        elif action in POSES and (s == side or action in BOTH):
+            pose, k = POSES[action], w
+            if action == "laugh":
+                pose = POSES["laugh"]
+        else:
+            pose, k = REST, 0.0
+        elbow, hand = _lerp(REST[0], pose[0], k), _lerp(REST[1], pose[1], k)
+        pts = [P(.5 + s * (b / 2 - .05), .72 + shoulder), P(.5 + s * elbow[0], elbow[1]), P(.5 + s * hand[0], hand[1])]
+        for col, wd in ((sleeve_edge, .105), (sleeve, .085)):
+            d.line(pts, fill=col, width=int(S * wd), joint="curve")
+            for q in pts[1:]:
+                r = S * wd / 2
+                d.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=col)
+        hp, r = pts[2], S * .045
+        d.ellipse([hp[0] - r, hp[1] - r, hp[0] + r, hp[1] + r], fill=skin)
+        if action == "point" and s == side and k > .5:
+            d.line([hp, (hp[0], hp[1] - S * .08)], fill=skin, width=int(S * .026))
+            d.ellipse([hp[0] - S * .013, hp[1] - S * .093, hp[0] + S * .013, hp[1] - S * .067], fill=skin)
     return img.resize((size, size), Image.LANCZOS)
 
 
-def render_strip(specs, names, t, level, size, pulse):
+def render_strip(specs, names, t, level, size, beat):
     strip = Image.new("RGBA", (size * len(names), size), (0, 0, 0, 0))
     for i, n in enumerate(names):
-        strip.alpha_composite(draw_character(specs[n], n, t, level if i == 0 else 0.0, size, i == 0, 0.0 if i == 0 else pulse),
+        strip.alpha_composite(draw_character(specs[n], n, t, level if i == 0 else 0.0, size, i == 0, beat),
                               (i * size, 0))
     return strip

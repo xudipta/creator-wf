@@ -1,6 +1,7 @@
 # Channel profile: philosophy
 
-Platform: YouTube Shorts (separate channel). Language: English.
+Channel name: Sir Poddar Thoughts (same name on every platform).
+Platforms: YouTube Shorts, Instagram Reels and X. Language: English.
 
 ## Audience
 Adults who enjoy humour and big questions. No philosophy background needed.
@@ -59,7 +60,7 @@ Machine-read by `pipeline/visuals/visuals.py`. Colours are hex without `#`.
 - Background motion: 0.12
 - Progress bar: yes
 - Character: cast
-- Cast: sir-ponder, zed
+- Cast: sir-poddar, zed
 - Character size: 540
 - Text color: F5F5F5
 - Accent color: FFC857
