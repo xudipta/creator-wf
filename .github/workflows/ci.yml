@@ -39,3 +39,7 @@ jobs:
         run: |
           big=$(git ls-files -z | xargs -0 du -k 2>/dev/null | awk '$1 > 5120 {print $2}')
           if [ -n "$big" ]; then echo "::error::Files over 5 MB (store videos in cloud storage): $big"; exit 1; fi
+
+      - name: Offline tests
+        run: |
+          for t in tests/test_*.sh; do [ -f "$t" ] && bash "$t"; done
