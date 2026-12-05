@@ -1,0 +1,30 @@
+{
+  "sir-ponder": {
+    "role": "narrator, the deadpan professor",
+    "skin": "F1D3B8", "head": "oval", "hair": "tufts", "hair_color": "D9D9E3",
+    "eyes": "round", "brows": "flat", "brow_color": "B8B8C4", "mouth": "line",
+    "body_color": "2F7F86", "collar": "F5F5F5", "body": 0.66,
+    "accessories": ["glasses", "mustache", "bowtie"], "accent": "FFC857", "rim": "3A2F2A"
+  },
+  "zed": {
+    "role": "the skeptic, has a counterargument for everything",
+    "skin": "E8B796", "head": "round", "hair": "spiky", "hair_color": "2B2233",
+    "eyes": "round", "brows": "skeptic", "brow_color": "2B2233", "mouth": "smirk",
+    "body_color": "E9A92B", "collar": "C98912", "body": 0.7,
+    "accessories": ["hood"], "accent": "FFFFFF", "rim": "2B2233"
+  },
+  "nova": {
+    "role": "the dreamer, takes every idea one step too far",
+    "skin": "C98F6B", "head": "oval", "hair": "bob", "hair_color": "4A2C6B",
+    "eyes": "big", "brows": "soft", "brow_color": "4A2C6B", "mouth": "line",
+    "body_color": "D9577A", "collar": "FFB3C7", "body": 0.62,
+    "accessories": ["scarf", "freckles"], "accent": "FFD9E4", "rim": "4A2C6B"
+  },
+  "bean": {
+    "role": "the naive one, asks the question everyone is thinking",
+    "skin": "BFE3A8", "head": "round", "hair": "none", "hair_color": "BFE3A8",
+    "eyes": "dot", "brows": "worried", "brow_color": "3C5A2E", "mouth": "line",
+    "body_color": "6FA8DC", "collar": "A9CBEA", "body": 0.52,
+    "accessories": ["freckles"], "accent": "FFFFFF", "rim": "3C5A2E"
+  }
+}

@@ -6,7 +6,7 @@ On the free tier, writing is done by Claude in a session. Use `prompt.md` as the
 
     python3 pipeline/script/save_script.py <channel> <slug> result.json [--date YYYY-MM-DD]
 
-`result.json` fields: `script` (spoken text), `caption`, `hashtags` (list), `idea` (optional source issue or text).
+`result.json` fields: `script` (spoken text), `caption`, `hashtags` (list), `idea` (optional source issue or text), `cast` (optional list of character names for the visuals step, first one narrates).
 
 The tool validates against limits it reads from the profile (word range, caption length, hashtag count) and writes `output/<date>/<channel>-<slug>/` with `script.txt`, `caption.txt`, `hashtags.txt` and `meta.json`.
 

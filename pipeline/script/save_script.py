@@ -51,6 +51,8 @@ def main():
     (out / "caption.txt").write_text(data["caption"].strip() + "\n")
     (out / "hashtags.txt").write_text(" ".join(tags) + "\n")
     meta = {"channel": a.channel, "slug": a.slug, "date": a.date, "words": words, "idea": data.get("idea", "")}
+    if isinstance(data.get("cast"), list) and data["cast"]:
+        meta["cast"] = [str(c) for c in data["cast"]]
     (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     print(f"Saved {out.relative_to(ROOT)}")
 
