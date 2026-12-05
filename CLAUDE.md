@@ -76,6 +76,29 @@ Large video files do not belong in git. Store them in cloud storage (for example
 2. **cat-infographics** second.
 3. **cat-comedy** last: character animation is the hardest part. Design the cat family once as vector art, then animate it with code.
 
+## Repo rules (apply to every change, including docs)
+
+Every change follows this flow, no exceptions. Do not commit straight to `main`.
+
+1. **Issue first.** Create a GitHub issue describing the change before touching any files. Use the matching channel label (`cat-comedy`, `cat-infographics`, `philosophy`) when the work belongs to a channel, otherwise `chore` or a GitHub default label.
+2. **Branch.** Create a branch from the latest `main` named `<type>/<channel-or-area>/<issue-number>-<short-slug>`.
+   - `type` is one of `feat`, `fix`, `docs`, `chore`, `refactor`.
+   - The middle part is the channel (`philosophy`, `cat-comedy`, `cat-infographics`) or an area (`pipeline`, `ci`, `repo`). Skip it only when nothing fits.
+   - Lowercase, hyphens only, slug under about five words, and it must describe the change.
+   - Examples: `feat/philosophy/12-voice-step`, `fix/pipeline/15-tts-timeout`, `docs/repo/1-repo-rules`, `chore/ci/8-add-lint`.
+   - Never use vague names such as `test`, `update`, `changes` or `branch1`.
+   - If the environment assigns a branch name (for example a `claude/...` branch in a cloud session), use it, and make the PR title carry the descriptive part.
+3. **Pull request.** Open a PR into `main` with the repo PR template. The description must contain `Closes #<issue>`. The PR title starts with the type, for example `feat: add philosophy voice step`.
+4. **CI must pass.** Wait for all checks to be green. If CI fails, fix it with a new commit on the same branch. Never skip, disable or weaken a check to get green.
+5. **Squash-merge** the PR once CI passes. The squash commit title is the PR title.
+6. **Delete the branch** after merging (remote and local). GitHub auto-delete is enabled, so confirm it is gone and run `git branch -d` locally. Then sync local `main`.
+
+Other rules:
+- One issue and one PR per logical change. Keep PRs small.
+- Weekly batch output and daily video packages also go through a PR, labelled with their channel.
+- Never commit secrets or large video files.
+- Do not ask again about these rules. If a rule blocks the work, say so and ask one short question.
+
 ## Working agreements
 
 - Start by proposing the smallest working version of the next step, then build it.
