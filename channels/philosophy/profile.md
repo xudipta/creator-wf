@@ -48,3 +48,14 @@ Machine-read by `pipeline/voice/voice.py`.
 - Voice: en-US-GuyNeural
 - Fallback voice: en-us+m3
 - Speed: 90
+
+## Visual settings
+Machine-read by `pipeline/visuals/visuals.py`. Colours are hex without `#`.
+
+- Size: 1080x1920
+- Background: 0B0B10
+- Text color: F5F5F5
+- Accent color: FFC857
+- Font size: 84
+- Max line chars: 18
+- Chunk words: 8
