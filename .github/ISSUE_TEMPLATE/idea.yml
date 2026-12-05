@@ -1,0 +1,24 @@
+name: Video idea
+description: Propose a new short-form video idea for a channel
+labels: [idea]
+body:
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Channel
+      description: Also add the matching channel label.
+      options: [philosophy, cat-infographics, cat-comedy]
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What should the video be about?
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Angle, references, anything to avoid. Optional.

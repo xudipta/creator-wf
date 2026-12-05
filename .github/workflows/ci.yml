@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every channel has a profile
+        run: |
+          status=0
+          for d in channels/*/; do
+            [ -d "$d" ] || continue
+            if [ ! -f "${d}profile.md" ]; then
+              echo "::error::${d} is missing profile.md"; status=1
+            fi
+          done
+          exit $status
+
+      - name: Python syntax check
+        run: |
+          files=$(git ls-files '*.py')
+          [ -z "$files" ] || python3 -m py_compile $files
+
+      - name: Shell script syntax check
+        run: |
+          files=$(git ls-files '*.sh')
+          [ -z "$files" ] || for f in $files; do bash -n "$f"; done
+
+      - name: No large files committed
+        run: |
+          big=$(git ls-files -z | xargs -0 du -k 2>/dev/null | awk '$1 > 5120 {print $2}')
+          if [ -n "$big" ]; then echo "::error::Files over 5 MB (store videos in cloud storage): $big"; exit 1; fi
