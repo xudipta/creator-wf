@@ -15,7 +15,7 @@ Deadpan absurdist. Calm, dry delivery of ridiculous ideas, treated with total se
 - Short sentences. No filler openers such as "Hey guys". No call to action except an optional closing question.
 
 ## Voice
-One consistent natural-sounding generated voice for every video (chosen in the voice step; calm, low pace, neutral English). Do not change it between videos.
+One consistent natural-sounding generated voice for every video (calm, low pace, neutral English). Do not change it between videos. Settings are in "Voice settings" below.
 
 ## Visuals
 Simple: large kinetic text on a dark background, one accent colour, minimal motion. No stock footage, no faces, no real people.
@@ -39,3 +39,12 @@ Machine-read by `pipeline/research/research.py`. One line each, comma separated.
 - Trends geo: US
 - Keywords (on-topic, boosts score): paradox, free will, consciousness, identity, time, meaning, ethics, existence, reality, thought experiment, why do, what if
 - Blocked keywords (drop the item): election, trump, biden, war, religion, god, celebrity, covid, vaccine, stock, crypto
+
+## Voice settings
+Machine-read by `pipeline/voice/voice.py`.
+
+- Engine: edge
+- Fallback engine: espeak
+- Voice: en-US-GuyNeural
+- Fallback voice: en-us+m3
+- Speed: 90
