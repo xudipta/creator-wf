@@ -66,3 +66,8 @@ Machine-read by `pipeline/visuals/visuals.py`. Colours are hex without `#`.
 - Font size: 84
 - Max line chars: 18
 - Chunk words: 8
+
+## Posting
+Machine-read by `pipeline/package/package.py`. The owner posts each video by hand on every platform listed.
+
+- Platforms: youtube, instagram, x

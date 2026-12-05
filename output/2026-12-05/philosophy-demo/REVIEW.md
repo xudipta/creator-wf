@@ -26,6 +26,36 @@ Identity is flexible. Debt is not.
 - Video link: not set
 - Source idea: #13
 
+## Posts (copy and paste)
+
+### youtube
+
+```
+TITLE:
+Identity is flexible. Debt is not.
+
+DESCRIPTION:
+Identity is flexible. Debt is not.
+
+#philosophy #shorts #identity #shipoftheseus
+```
+
+### instagram
+
+```
+Identity is flexible. Debt is not.
+
+#philosophy #shorts #identity #shipoftheseus
+```
+
+### x
+
+```
+Identity is flexible. Debt is not.
+
+#philosophy #shorts #identity #shipoftheseus
+```
+
 ## To publish
 
-1. Watch the video. 2. Add the `approved` label to the issue. 3. Upload by hand, then add `uploaded`.
+1. Watch the video. 2. Add the `approved` label to the issue. 3. Upload the same video file to each platform above with its text, then add `uploaded`.
