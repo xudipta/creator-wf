@@ -8,6 +8,7 @@ Engine, voice and speed come from the channel's "Voice settings" in `profile.md`
 
 | Engine | Quality | Needs |
 |---|---|---|
+| kokoro | natural, local, free (recommended) | `pipeline/voice/get_kokoro.sh` downloads about 350 MB of model files into `models/kokoro/` (gitignored) and installs `kokoro-onnx`. Voices: `am_michael`, `am_adam`, `bm_george`, `bm_lewis` and more |
 | edge | natural, free | `pip install edge-tts`, network access to Microsoft's TTS service |
 | piper | natural, local | `pip install piper-tts`, a downloaded `.onnx` voice model (`PIPER_MODEL` or `Voice`) |
 | espeak | robotic | `espeak-ng` (apt). Offline, used for fallback and tests |

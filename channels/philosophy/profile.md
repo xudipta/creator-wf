@@ -43,11 +43,11 @@ Machine-read by `pipeline/research/research.py`. One line each, comma separated.
 ## Voice settings
 Machine-read by `pipeline/voice/voice.py`.
 
-- Engine: edge
+- Engine: kokoro
 - Fallback engine: espeak
-- Voice: en-US-GuyNeural
+- Voice: am_michael
 - Fallback voice: en-us+m3
-- Speed: 90
+- Speed: 95
 
 ## Visual settings
 Machine-read by `pipeline/visuals/visuals.py`. Colours are hex without `#`.

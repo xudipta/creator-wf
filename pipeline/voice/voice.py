@@ -5,7 +5,7 @@
 
 Reads script.txt and meta.json from the output folder, voice settings from the
 channel profile, writes voice.mp3 and records engine and duration in meta.json.
-Engines: edge (edge-tts, natural, needs network), piper (local neural, needs
+Engines: kokoro (local neural, recommended), edge (edge-tts, natural, needs network), piper (local neural, needs
 PIPER_MODEL path), espeak (offline, robotic). Add an engine by adding a function
 to ENGINES.
 """
@@ -41,12 +41,26 @@ def piper(text_file, wav, voice, speed):
     run([exe, "-m", model, "--length-scale", f"{100 / speed:.2f}", "-f", str(wav)], input=text_file.read_bytes())
 
 
+def kokoro(text_file, wav, voice, speed):
+    try:
+        import soundfile
+        from kokoro_onnx import Kokoro
+    except ImportError:
+        raise RuntimeError("kokoro not installed: run pipeline/voice/get_kokoro.sh")
+    d = Path(os.environ.get("KOKORO_MODEL_DIR") or ROOT / "models" / "kokoro")
+    model, voices = d / "kokoro-v1.0.onnx", d / "voices-v1.0.bin"
+    if not (model.is_file() and voices.is_file()):
+        raise RuntimeError(f"kokoro model files missing in {d}: run pipeline/voice/get_kokoro.sh")
+    samples, rate = Kokoro(str(model), str(voices)).create(text_file.read_text(), voice=voice, speed=speed / 100, lang="en-us")
+    soundfile.write(str(wav), samples, rate, format="WAV")
+
+
 def espeak(text_file, wav, voice, speed):
     exe = shutil.which("espeak-ng") or _missing("espeak-ng not installed")
     run([exe, "-v", voice, "-s", str(int(175 * speed / 100)), "-f", str(text_file), "-w", str(wav)])
 
 
-ENGINES = {"edge": edge, "piper": piper, "espeak": espeak}
+ENGINES = {"kokoro": kokoro, "edge": edge, "piper": piper, "espeak": espeak}
 
 
 def duration(path):
