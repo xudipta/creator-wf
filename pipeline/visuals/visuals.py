@@ -66,6 +66,11 @@ def main():
     per = int(setting(profile, "Chunk words", "8"))
     font = next((f for f in FONTS if Path(f).is_file()), None) or sys.exit("no usable bold font found in FONTS")
 
+    style = setting(profile, "Background style", "flat")
+    bg2 = setting(profile, "Background 2", bg)
+    motion = setting(profile, "Background motion", "0.1")
+    bar = setting(profile, "Progress bar", "no").lower() == "yes"
+
     parts = chunks((folder / "script.txt").read_text(), per)
     if not parts:
         sys.exit("script.txt is empty")
@@ -87,8 +92,17 @@ def main():
                 f"drawtext=fontfile='{esc_path(font)}':textfile='{esc_path(tf)}':fontsize={fsize}:fontcolor=0x{color}:"
                 f"alpha='min(1,(t-{start:.3f})/0.25)':text_align=center:line_spacing=18:"
                 f"x=(w-text_w)/2:y=(h-text_h)/2:enable='between(t,{start:.3f},{end:.3f})'")
+        if bar:
+            filters.append(f"drawbox=x=0:y=ih-16:w='iw*min(1,t/{total:.3f})':h=16:color=0x{accent}@0.9:t=fill")
+        w_, h_ = size.split("x")
+        dur = f"{total + tail:.3f}"
+        if style == "gradient":
+            source = (f"gradients=s={size}:r=30:d={dur}:c0={bg}:c1={bg2}:c2={bg}:nb_colors=3:"
+                      f"x0=0:y0=0:x1={w_}:y1={h_}:speed={motion},vignette=PI/5,noise=alls=8:allf=t")
+        else:
+            source = f"color=c=0x{bg}:s={size}:r=30:d={dur}"
         out = folder / "video.mp4"
-        cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=0x{bg}:s={size}:r=30:d={total + tail:.3f}",
+        cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", source,
                "-i", str(folder / "voice.mp3"), "-vf", ",".join(filters),
                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(out)]
         r = subprocess.run(cmd, capture_output=True, text=True)

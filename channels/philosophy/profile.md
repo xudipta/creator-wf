@@ -54,6 +54,10 @@ Machine-read by `pipeline/visuals/visuals.py`. Colours are hex without `#`.
 
 - Size: 1080x1920
 - Background: 0B0B10
+- Background 2: 3A2380
+- Background style: gradient
+- Background motion: 0.12
+- Progress bar: yes
 - Text color: F5F5F5
 - Accent color: FFC857
 - Font size: 84
