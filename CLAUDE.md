@@ -20,7 +20,7 @@ Each channel is a self-contained profile. The pipeline code is generic and must 
    - Informative infographic-style short videos about cats.
    - Audience and language as above.
 
-3. **philosophy** (YouTube Shorts, separate channel)
+3. **philosophy** (YouTube Shorts, Instagram Reels and X, same video on all three)
    - The owner's viewpoints, absurd philosophical ideas, and philosophical POVs in short form.
    - Delivered as a consistent, natural-sounding generated voice over simple visuals or text.
    - Tone should be consistent across videos (set in the channel profile).

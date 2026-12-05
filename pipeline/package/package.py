@@ -19,6 +19,33 @@ def setting(profile, name, default=None):
     return m.group(1).strip() if m else default
 
 
+def read_text(folder, name):
+    f = folder / name
+    return f.read_text().strip() if f.is_file() else ""
+
+
+def post_youtube(caption, tags):
+    title = caption if len(caption) <= 100 else caption[:97] + "..."
+    return f"TITLE:\n{title}\n\nDESCRIPTION:\n{caption}\n\n{tags}", None
+
+
+def post_instagram(caption, tags):
+    return f"{caption}\n\n{tags}", None
+
+
+def post_x(caption, tags):
+    text = f"{caption}\n\n{tags}"
+    if len(text) > 280:  # drop hashtags from the end until it fits
+        keep = tags.split()
+        while keep and len(f"{caption}\n\n{' '.join(keep)}") > 280:
+            keep.pop()
+        text = f"{caption}\n\n{' '.join(keep)}".strip()
+    return text, (None if len(text) <= 280 else "caption alone is over 280 characters")
+
+
+POSTERS = {"youtube": post_youtube, "instagram": post_instagram, "x": post_x}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folder")
@@ -50,6 +77,18 @@ def main():
     if not meta.get("video_url"):
         notes.append("Video not uploaded to cloud storage yet: no link recorded (use --video-url).")
 
+    caption, tags = read_text(folder, "caption.txt"), read_text(folder, "hashtags.txt")
+    posts = {}
+    for plat in [x.strip() for x in setting(profile, "Platforms", "youtube").split(",") if x.strip()]:
+        if plat not in POSTERS:
+            problems.append(f"unknown platform {plat!r} in profile (known: {', '.join(POSTERS)})")
+            continue
+        text, issue = POSTERS[plat](caption, tags)
+        posts[plat] = text
+        if issue:
+            problems.append(f"{plat}: {issue}")
+        (folder / f"post-{plat}.txt").write_text(text + "\n")
+
     status = "blocked" if problems else "ready"
     meta["status"] = status
     (folder / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
@@ -69,8 +108,11 @@ def main():
                f"- Video: {meta.get('video_size', '?')}, {meta.get('video_seconds', '?')}s",
                f"- Video link: {meta.get('video_url', 'not set')}",
                f"- Source idea: {('#' + str(meta['issue'])) if meta.get('issue') else (meta.get('idea') or 'n/a')}", "",
-               "## To publish", "",
-               "1. Watch the video. 2. Add the `approved` label to the issue. 3. Upload by hand, then add `uploaded`.", ""]
+               "## Posts (copy and paste)", ""]
+    for plat, text in posts.items():
+        review += [f"### {plat}", "", "```", text, "```", ""]
+    review += ["## To publish", "",
+               "1. Watch the video. 2. Add the `approved` label to the issue. 3. Upload the same video file to each platform above with its text, then add `uploaded`.", ""]
     (folder / "REVIEW.md").write_text("\n".join(review))
 
     if a.issue:

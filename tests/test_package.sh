@@ -12,6 +12,9 @@ echo '{"channel":"philosophy","slug":"pkg-test","date":"2000-01-01","voice_engin
 python3 pipeline/package/package.py "$d" --issue 5 --video-url https://example.com/v >/dev/null
 grep -q "Status: \*\*ready\*\*" "$d/REVIEW.md"
 grep -q "is \*\*ready\*\*" "$d/issue-comment.md"
+for plat in youtube instagram x; do [ -s "$d/post-$plat.txt" ]; done
+[ "$(wc -c < "$d/post-x.txt")" -le 281 ]
+grep -q "### instagram" "$d/REVIEW.md"
 # fallback voice must block
 sed -i "s/\"$eng\"/\"espeak\"/" "$d/meta.json"
 if python3 pipeline/package/package.py "$d" >/dev/null; then echo "expected block"; exit 1; fi
