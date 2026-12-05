@@ -31,3 +31,11 @@ Politics and elections, religion mockery, celebrity gossip, news events, medical
 
 ## Caption
 One line, max 100 characters, in the same deadpan tone.
+
+## Research sources
+Machine-read by `pipeline/research/research.py`. One line each, comma separated.
+
+- Subreddits: philosophy, Showerthoughts, askphilosophy, PhilosophyMemes
+- Trends geo: US
+- Keywords (on-topic, boosts score): paradox, free will, consciousness, identity, time, meaning, ethics, existence, reality, thought experiment, why do, what if
+- Blocked keywords (drop the item): election, trump, biden, war, religion, god, celebrity, covid, vaccine, stock, crypto
