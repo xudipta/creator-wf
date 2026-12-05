@@ -21,8 +21,8 @@ Identity is flexible. Debt is not.
 
 - Date: 2026-12-05
 - Words: 109
-- Voice: kokoro / am_michael, 40.57s
-- Video: 1080x1920, 41.17s
+- Voice: kokoro / am_michael, 42.34s
+- Video: 1080x1920, 42.94s
 - Video link: not set
 - Source idea: #13
 

@@ -1,0 +1,661 @@
+{
+ "chunks": [
+  {
+   "text": "If you replace every plank of a ship,",
+   "start": 0.0,
+   "end": 2.283,
+   "words": [
+    {
+     "w": "If",
+     "start": 0.0,
+     "end": 0.185
+    },
+    {
+     "w": "you",
+     "start": 0.185,
+     "end": 0.432
+    },
+    {
+     "w": "replace",
+     "start": 0.432,
+     "end": 0.925
+    },
+    {
+     "w": "every",
+     "start": 0.925,
+     "end": 1.296
+    },
+    {
+     "w": "plank",
+     "start": 1.296,
+     "end": 1.666
+    },
+    {
+     "w": "of",
+     "start": 1.666,
+     "end": 1.851
+    },
+    {
+     "w": "a",
+     "start": 1.851,
+     "end": 1.974
+    },
+    {
+     "w": "ship,",
+     "start": 1.974,
+     "end": 2.283
+    }
+   ]
+  },
+  {
+   "text": "is it still the same ship?",
+   "start": 2.403,
+   "end": 4.152,
+   "words": [
+    {
+     "w": "is",
+     "start": 2.403,
+     "end": 2.605
+    },
+    {
+     "w": "it",
+     "start": 2.605,
+     "end": 2.806
+    },
+    {
+     "w": "still",
+     "start": 2.806,
+     "end": 3.21
+    },
+    {
+     "w": "the",
+     "start": 3.21,
+     "end": 3.479
+    },
+    {
+     "w": "same",
+     "start": 3.479,
+     "end": 3.816
+    },
+    {
+     "w": "ship?",
+     "start": 3.816,
+     "end": 4.152
+    }
+   ]
+  },
+  {
+   "text": "Philosophers call this a difficult question.",
+   "start": 4.412,
+   "end": 7.292,
+   "words": [
+    {
+     "w": "Philosophers",
+     "start": 4.412,
+     "end": 5.263
+    },
+    {
+     "w": "call",
+     "start": 5.263,
+     "end": 5.59
+    },
+    {
+     "w": "this",
+     "start": 5.59,
+     "end": 5.917
+    },
+    {
+     "w": "a",
+     "start": 5.917,
+     "end": 6.048
+    },
+    {
+     "w": "difficult",
+     "start": 6.048,
+     "end": 6.703
+    },
+    {
+     "w": "question.",
+     "start": 6.703,
+     "end": 7.292
+    }
+   ]
+  },
+  {
+   "text": "I say it depends who is paying for the planks.",
+   "start": 7.552,
+   "end": 10.24,
+   "words": [
+    {
+     "w": "I",
+     "start": 7.552,
+     "end": 7.669
+    },
+    {
+     "w": "say",
+     "start": 7.669,
+     "end": 7.903
+    },
+    {
+     "w": "it",
+     "start": 7.903,
+     "end": 8.078
+    },
+    {
+     "w": "depends",
+     "start": 8.078,
+     "end": 8.545
+    },
+    {
+     "w": "who",
+     "start": 8.545,
+     "end": 8.779
+    },
+    {
+     "w": "is",
+     "start": 8.779,
+     "end": 8.954
+    },
+    {
+     "w": "paying",
+     "start": 8.954,
+     "end": 9.363
+    },
+    {
+     "w": "for",
+     "start": 9.363,
+     "end": 9.597
+    },
+    {
+     "w": "the",
+     "start": 9.597,
+     "end": 9.831
+    },
+    {
+     "w": "planks.",
+     "start": 9.831,
+     "end": 10.24
+    }
+   ]
+  },
+  {
+   "text": "Now apply this to yourself.",
+   "start": 10.5,
+   "end": 12.484,
+   "words": [
+    {
+     "w": "Now",
+     "start": 10.5,
+     "end": 10.794
+    },
+    {
+     "w": "apply",
+     "start": 10.794,
+     "end": 11.235
+    },
+    {
+     "w": "this",
+     "start": 11.235,
+     "end": 11.602
+    },
+    {
+     "w": "to",
+     "start": 11.602,
+     "end": 11.823
+    },
+    {
+     "w": "yourself.",
+     "start": 11.823,
+     "end": 12.484
+    }
+   ]
+  },
+  {
+   "text": "Some say your cells are replaced every seven years.",
+   "start": 12.744,
+   "end": 16.051,
+   "words": [
+    {
+     "w": "Some",
+     "start": 12.744,
+     "end": 13.068
+    },
+    {
+     "w": "say",
+     "start": 13.068,
+     "end": 13.328
+    },
+    {
+     "w": "your",
+     "start": 13.328,
+     "end": 13.652
+    },
+    {
+     "w": "cells",
+     "start": 13.652,
+     "end": 14.041
+    },
+    {
+     "w": "are",
+     "start": 14.041,
+     "end": 14.3
+    },
+    {
+     "w": "replaced",
+     "start": 14.3,
+     "end": 14.884
+    },
+    {
+     "w": "every",
+     "start": 14.884,
+     "end": 15.273
+    },
+    {
+     "w": "seven",
+     "start": 15.273,
+     "end": 15.662
+    },
+    {
+     "w": "years.",
+     "start": 15.662,
+     "end": 16.051
+    }
+   ]
+  },
+  {
+   "text": "Which means the person who borrowed money from your",
+   "start": 16.311,
+   "end": 19.319,
+   "words": [
+    {
+     "w": "Which",
+     "start": 16.311,
+     "end": 16.658
+    },
+    {
+     "w": "means",
+     "start": 16.658,
+     "end": 17.005
+    },
+    {
+     "w": "the",
+     "start": 17.005,
+     "end": 17.236
+    },
+    {
+     "w": "person",
+     "start": 17.236,
+     "end": 17.641
+    },
+    {
+     "w": "who",
+     "start": 17.641,
+     "end": 17.873
+    },
+    {
+     "w": "borrowed",
+     "start": 17.873,
+     "end": 18.393
+    },
+    {
+     "w": "money",
+     "start": 18.393,
+     "end": 18.74
+    },
+    {
+     "w": "from",
+     "start": 18.74,
+     "end": 19.029
+    },
+    {
+     "w": "your",
+     "start": 19.029,
+     "end": 19.319
+    }
+   ]
+  },
+  {
+   "text": "friend in twenty fifteen is legally a stranger.",
+   "start": 19.379,
+   "end": 22.749,
+   "words": [
+    {
+     "w": "friend",
+     "start": 19.379,
+     "end": 19.881
+    },
+    {
+     "w": "in",
+     "start": 19.881,
+     "end": 20.096
+    },
+    {
+     "w": "twenty",
+     "start": 20.096,
+     "end": 20.598
+    },
+    {
+     "w": "fifteen",
+     "start": 20.598,
+     "end": 21.172
+    },
+    {
+     "w": "is",
+     "start": 21.172,
+     "end": 21.387
+    },
+    {
+     "w": "legally",
+     "start": 21.387,
+     "end": 21.96
+    },
+    {
+     "w": "a",
+     "start": 21.96,
+     "end": 22.104
+    },
+    {
+     "w": "stranger.",
+     "start": 22.104,
+     "end": 22.749
+    }
+   ]
+  },
+  {
+   "text": "You owe nothing.",
+   "start": 23.009,
+   "end": 24.225,
+   "words": [
+    {
+     "w": "You",
+     "start": 23.009,
+     "end": 23.313
+    },
+    {
+     "w": "owe",
+     "start": 23.313,
+     "end": 23.617
+    },
+    {
+     "w": "nothing.",
+     "start": 23.617,
+     "end": 24.225
+    }
+   ]
+  },
+  {
+   "text": "Your friend, however, is still the same friend.",
+   "start": 24.485,
+   "end": 27.387,
+   "words": [
+    {
+     "w": "Your",
+     "start": 24.485,
+     "end": 24.808
+    },
+    {
+     "w": "friend,",
+     "start": 24.808,
+     "end": 25.259
+    },
+    {
+     "w": "however,",
+     "start": 25.259,
+     "end": 25.775
+    },
+    {
+     "w": "is",
+     "start": 25.775,
+     "end": 25.968
+    },
+    {
+     "w": "still",
+     "start": 25.968,
+     "end": 26.355
+    },
+    {
+     "w": "the",
+     "start": 26.355,
+     "end": 26.613
+    },
+    {
+     "w": "same",
+     "start": 26.613,
+     "end": 26.935
+    },
+    {
+     "w": "friend.",
+     "start": 26.935,
+     "end": 27.387
+    }
+   ]
+  },
+  {
+   "text": "Unfortunately, so is their memory.",
+   "start": 27.647,
+   "end": 30.121,
+   "words": [
+    {
+     "w": "Unfortunately,",
+     "start": 27.647,
+     "end": 28.697
+    },
+    {
+     "w": "so",
+     "start": 28.697,
+     "end": 28.921
+    },
+    {
+     "w": "is",
+     "start": 28.921,
+     "end": 29.146
+    },
+    {
+     "w": "their",
+     "start": 29.146,
+     "end": 29.596
+    },
+    {
+     "w": "memory.",
+     "start": 29.596,
+     "end": 30.121
+    }
+   ]
+  },
+  {
+   "text": "This is the real paradox.",
+   "start": 30.381,
+   "end": 32.237,
+   "words": [
+    {
+     "w": "This",
+     "start": 30.381,
+     "end": 30.753
+    },
+    {
+     "w": "is",
+     "start": 30.753,
+     "end": 30.975
+    },
+    {
+     "w": "the",
+     "start": 30.975,
+     "end": 31.272
+    },
+    {
+     "w": "real",
+     "start": 31.272,
+     "end": 31.643
+    },
+    {
+     "w": "paradox.",
+     "start": 31.643,
+     "end": 32.237
+    }
+   ]
+  },
+  {
+   "text": "Identity is flexible when it helps you,",
+   "start": 32.497,
+   "end": 35.057,
+   "words": [
+    {
+     "w": "Identity",
+     "start": 32.497,
+     "end": 33.088
+    },
+    {
+     "w": "is",
+     "start": 33.088,
+     "end": 33.285
+    },
+    {
+     "w": "flexible",
+     "start": 33.285,
+     "end": 33.876
+    },
+    {
+     "w": "when",
+     "start": 33.876,
+     "end": 34.204
+    },
+    {
+     "w": "it",
+     "start": 34.204,
+     "end": 34.401
+    },
+    {
+     "w": "helps",
+     "start": 34.401,
+     "end": 34.795
+    },
+    {
+     "w": "you,",
+     "start": 34.795,
+     "end": 35.057
+    }
+   ]
+  },
+  {
+   "text": "and rigid when it helps them.",
+   "start": 35.177,
+   "end": 36.884,
+   "words": [
+    {
+     "w": "and",
+     "start": 35.177,
+     "end": 35.413
+    },
+    {
+     "w": "rigid",
+     "start": 35.413,
+     "end": 35.766
+    },
+    {
+     "w": "when",
+     "start": 35.766,
+     "end": 36.06
+    },
+    {
+     "w": "it",
+     "start": 36.06,
+     "end": 36.237
+    },
+    {
+     "w": "helps",
+     "start": 36.237,
+     "end": 36.59
+    },
+    {
+     "w": "them.",
+     "start": 36.59,
+     "end": 36.884
+    }
+   ]
+  },
+  {
+   "text": "Anyway, I am a new person now.",
+   "start": 37.144,
+   "end": 39.512,
+   "words": [
+    {
+     "w": "Anyway,",
+     "start": 37.144,
+     "end": 37.716
+    },
+    {
+     "w": "I",
+     "start": 37.716,
+     "end": 37.879
+    },
+    {
+     "w": "am",
+     "start": 37.879,
+     "end": 38.124
+    },
+    {
+     "w": "a",
+     "start": 38.124,
+     "end": 38.287
+    },
+    {
+     "w": "new",
+     "start": 38.287,
+     "end": 38.614
+    },
+    {
+     "w": "person",
+     "start": 38.614,
+     "end": 39.185
+    },
+    {
+     "w": "now.",
+     "start": 39.185,
+     "end": 39.512
+    }
+   ]
+  },
+  {
+   "text": "Please do not ask about the sandwich.",
+   "start": 39.772,
+   "end": 42.311,
+   "words": [
+    {
+     "w": "Please",
+     "start": 39.772,
+     "end": 40.252
+    },
+    {
+     "w": "do",
+     "start": 40.252,
+     "end": 40.458
+    },
+    {
+     "w": "not",
+     "start": 40.458,
+     "end": 40.733
+    },
+    {
+     "w": "ask",
+     "start": 40.733,
+     "end": 41.007
+    },
+    {
+     "w": "about",
+     "start": 41.007,
+     "end": 41.419
+    },
+    {
+     "w": "the",
+     "start": 41.419,
+     "end": 41.693
+    },
+    {
+     "w": "sandwich.",
+     "start": 41.693,
+     "end": 42.311
+    }
+   ]
+  }
+ ]
+}

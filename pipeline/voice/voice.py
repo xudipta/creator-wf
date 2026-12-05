@@ -4,15 +4,18 @@
     python3 pipeline/voice/voice.py output/<date>/<channel>-<slug> [--engine NAME]
 
 Reads script.txt and meta.json from the output folder, voice settings from the
-channel profile, writes voice.mp3 and records engine and duration in meta.json.
+channel profile. Each caption chunk is synthesised separately so timing is exact:
+writes voice.mp3, timing.json (chunk and word times) and records engine and duration in meta.json.
 Engines: kokoro (local neural, recommended), edge (edge-tts, natural, needs network), piper (local neural, needs
 PIPER_MODEL path), espeak (offline, robotic). Add an engine by adding a function
 to ENGINES.
 """
-import argparse, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, json, os, re, shutil, subprocess, sys, tempfile, wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+import textsplit  # noqa: E402
 
 
 def setting(profile, name, default=None):
@@ -41,6 +44,9 @@ def piper(text_file, wav, voice, speed):
     run([exe, "-m", model, "--length-scale", f"{100 / speed:.2f}", "-f", str(wav)], input=text_file.read_bytes())
 
 
+_CACHE = {}
+
+
 def kokoro(text_file, wav, voice, speed):
     try:
         import soundfile
@@ -51,7 +57,9 @@ def kokoro(text_file, wav, voice, speed):
     model, voices = d / "kokoro-v1.0.onnx", d / "voices-v1.0.bin"
     if not (model.is_file() and voices.is_file()):
         raise RuntimeError(f"kokoro model files missing in {d}: run pipeline/voice/get_kokoro.sh")
-    samples, rate = Kokoro(str(model), str(voices)).create(text_file.read_text(), voice=voice, speed=speed / 100, lang="en-us")
+    if "k" not in _CACHE:
+        _CACHE["k"] = Kokoro(str(model), str(voices))
+    samples, rate = _CACHE["k"].create(text_file.read_text(), voice=voice, speed=speed / 100, lang="en-us")
     soundfile.write(str(wav), samples, rate, format="WAV")
 
 
@@ -61,6 +69,38 @@ def espeak(text_file, wav, voice, speed):
 
 
 ENGINES = {"kokoro": kokoro, "edge": edge, "piper": piper, "espeak": espeak}
+
+
+def synth_chunks(engine, voice, parts, speed, tmp):
+    """Synthesise every caption chunk on its own, as 24 kHz mono wav files."""
+    wavs = []
+    for i, part in enumerate(parts):
+        text_file, raw, wav = tmp / f"p{i}.txt", tmp / f"p{i}.raw", tmp / f"p{i}.wav"
+        text_file.write_text(part)
+        ENGINES[engine](text_file, raw, voice, speed)
+        run(["ffmpeg", "-y", "-i", str(raw), "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(wav)])
+        wavs.append(wav)
+    return wavs
+
+
+def join_chunks(parts, wavs, out_path):
+    """Concatenate chunk audio with natural pauses; return the file and exact chunk/word times."""
+    rate, pcm, t, timing = 24000, bytearray(), 0.0, []
+    for i, (part, wav) in enumerate(zip(parts, wavs)):
+        with wave.open(str(wav)) as w:
+            data, n = w.readframes(w.getnframes()), w.getnframes()
+        dur = n / rate
+        timing.append({"text": part, "start": round(t, 3), "end": round(t + dur, 3),
+                       "words": textsplit.word_times(part, t, t + dur)})
+        gap = textsplit.gap_after(part) if i < len(parts) - 1 else 0.0
+        pcm += data + b"\x00\x00" * int(rate * gap)
+        t += dur + gap
+    with wave.open(str(out_path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(pcm))
+    return out_path, timing
 
 
 def duration(path):
@@ -90,15 +130,19 @@ def main():
     else:
         plan = [p for p in (main_pair, fb_pair) if p[0]]
 
+    parts = textsplit.chunks(script.read_text(), int(setting(profile, "Chunk words", "8")))
+    if not parts:
+        sys.exit("script.txt is empty")
+
     with tempfile.TemporaryDirectory() as tmp:
-        raw = Path(tmp) / "raw"
-        used = None
+        tmp = Path(tmp)
+        used, wavs = None, []
         for engine, voice in plan:
             if engine not in ENGINES:
                 print(f"warn: unknown engine {engine!r}", file=sys.stderr)
                 continue
             try:
-                ENGINES[engine](script, raw, voice, speed)
+                wavs = synth_chunks(engine, voice, parts, speed, tmp)
                 used = (engine, voice)
                 break
             except (subprocess.CalledProcessError, RuntimeError) as e:
@@ -106,8 +150,10 @@ def main():
                 print(f"warn: engine {engine} failed: {str(err).strip()[:200]}", file=sys.stderr)
         if not used:
             sys.exit("all voice engines failed")
+        joined, timing = join_chunks(parts, wavs, tmp / "all.wav")
         out = folder / "voice.mp3"
-        run(["ffmpeg", "-y", "-i", str(raw), "-ar", "44100", "-ac", "1", str(out)])
+        run(["ffmpeg", "-y", "-i", str(joined), "-ar", "44100", "-ac", "1", str(out)])
+    (folder / "timing.json").write_text(json.dumps({"chunks": timing}, indent=1) + "\n")
 
     secs = duration(out)
     meta.update({"voice_engine": used[0], "voice": used[1], "voice_seconds": secs})

@@ -12,4 +12,15 @@ python3 pipeline/voice/voice.py "$d" --engine espeak 2>/dev/null
 [ -s "$d/voice.mp3" ]
 grep -q '"voice_engine": "espeak"' "$d/meta.json"
 grep -q '"voice_seconds"' "$d/meta.json"
+[ -s "$d/timing.json" ]
+python3 - "$d" <<'PY'
+import json, sys
+d = sys.argv[1]
+t = json.load(open(d + "/timing.json"))["chunks"]
+secs = json.load(open(d + "/meta.json"))["voice_seconds"]
+assert len(t) >= 2, "expected several chunks"
+assert all(a["end"] <= b["start"] + 1e-6 for a, b in zip(t, t[1:])), "chunks overlap"
+assert abs(t[-1]["end"] - secs) < 0.2, (t[-1]["end"], secs)
+assert all(w["end"] >= w["start"] for c in t for w in c["words"])
+PY
 echo "voice test passed"
