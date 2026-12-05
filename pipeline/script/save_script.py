@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Validate a generated script against the channel profile and save it under output/."""
+import argparse, datetime, json, re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def limit(profile, pattern, default):
+    m = re.search(pattern, profile)
+    return tuple(int(x) for x in m.groups()) if m else default
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("channel")
+    ap.add_argument("slug")
+    ap.add_argument("result")
+    ap.add_argument("--date", default=datetime.date.today().isoformat())
+    a = ap.parse_args()
+
+    if not re.fullmatch(r"[a-z0-9-]+", a.slug):
+        sys.exit("slug must be lowercase letters, digits and hyphens")
+    profile_path = ROOT / "channels" / a.channel / "profile.md"
+    if not profile_path.is_file():
+        sys.exit(f"no profile for channel {a.channel!r}")
+    profile = profile_path.read_text()
+    data = json.loads(Path(a.result).read_text())
+
+    lo, hi = limit(profile, r"(\d+) to (\d+) spoken words", (0, 10**6))
+    (cap_max,) = limit(profile, r"max (\d+) characters", (10**6,))
+    h_lo, h_hi = limit(profile, r"(\d+) to (\d+) total", (0, 10**6))
+    errors = []
+    words = len(data.get("script", "").split())
+    if not lo <= words <= hi:
+        errors.append(f"script has {words} words, expected {lo} to {hi}")
+    if not data.get("caption") or len(data["caption"]) > cap_max:
+        errors.append(f"caption missing or over {cap_max} characters")
+    tags = data.get("hashtags", [])
+    if not h_lo <= len(tags) <= h_hi or not all(t.startswith("#") for t in tags):
+        errors.append(f"need {h_lo} to {h_hi} hashtags starting with #")
+    required = set(re.findall(r"`(#\w+)`", profile))
+    if required - set(tags):
+        errors.append(f"missing required hashtags: {sorted(required - set(tags))}")
+    if errors:
+        sys.exit("Validation failed:\n- " + "\n- ".join(errors))
+
+    out = ROOT / "output" / a.date / f"{a.channel}-{a.slug}"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "script.txt").write_text(data["script"].strip() + "\n")
+    (out / "caption.txt").write_text(data["caption"].strip() + "\n")
+    (out / "hashtags.txt").write_text(" ".join(tags) + "\n")
+    meta = {"channel": a.channel, "slug": a.slug, "date": a.date, "words": words, "idea": data.get("idea", "")}
+    (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    print(f"Saved {out.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
