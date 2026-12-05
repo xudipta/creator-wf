@@ -46,6 +46,15 @@ To add a new domain, add a new folder under `channels/` with a profile. Nothing 
 4. Optional: automatic uploading through the YouTube and Instagram APIs
 5. Optional: paid tools for higher-quality voice and video
 
+## Making a video
+
+1. Open an issue with the **Video idea** template, channel `philosophy`.
+2. Start a Claude Code session on this repo and say: `Make the video for issue #N`.
+3. Claude follows "Running the pipeline" in `CLAUDE.md`: script, Kokoro voice, video, package check, PR, comment.
+4. Review `REVIEW.md` and the video, add the `approved` label, upload by hand.
+
+One command does everything after the script is written: `python3 pipeline/run.py <channel> <slug> result.json --issue N`.
+
 ## Working with Claude Code
 
 `CLAUDE.md` holds the project brief. Claude Code reads it automatically at the start of every session, so a new session already knows the decisions made here.

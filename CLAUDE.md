@@ -99,6 +99,20 @@ Other rules:
 - Never commit secrets or large video files.
 - Do not ask again about these rules. If a rule blocks the work, say so and ask one short question.
 
+## Running the pipeline (when asked "make the video for issue #N")
+
+Follow the repo rules above. The idea issue already exists, so skip creating a new one.
+
+1. Read the issue. Its channel label picks `channels/<channel>/`. Read that `profile.md`.
+2. Setup check: run `bash pipeline/voice/get_kokoro.sh` if `models/kokoro/` is empty. Without Kokoro the voice falls back to robotic espeak and packaging blocks. Then `apt-get install -y espeak-ng` and `pip install pillow` if missing.
+3. Optional research: `python3 pipeline/research/research.py <channel>`. If the network blocks it, say so and continue from the issue's idea.
+4. Write `result.json` yourself using `pipeline/script/prompt.md` and the profile: `{"script","caption","hashtags","idea"}`. Keep it inside the profile's limits.
+5. Branch `feat/<channel>/<issue>-<slug>`, then run:
+   `python3 pipeline/run.py <channel> <slug> result.json --issue <N>`
+6. If packaging reports `blocked`, fix the cause (usually missing Kokoro) and re-run. Do not publish a blocked video.
+7. Send `video.mp4` to the owner (it is gitignored). Commit the text outputs under `output/`, open the PR with `Closes #<N>`, merge when CI is green, and post `issue-comment.md` on the issue.
+8. The owner uploads the video to cloud storage, adds `approved`, and posts it by hand.
+
 ## Working agreements
 
 - Start by proposing the smallest working version of the next step, then build it.
