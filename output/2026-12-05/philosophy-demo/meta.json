@@ -4,6 +4,10 @@
   "date": "2026-12-05",
   "words": 109,
   "idea": "Ship of Theseus applied to personal debt",
+  "cast": [
+    "sir-ponder",
+    "zed"
+  ],
   "voice_engine": "kokoro",
   "voice": "am_michael",
   "voice_seconds": 40.57,

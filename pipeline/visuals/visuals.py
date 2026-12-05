@@ -92,9 +92,18 @@ def main():
     motion = setting(profile, "Background motion", "0.1")
     bar = setting(profile, "Progress bar", "no").lower() == "yes"
     char_name = setting(profile, "Character", "none")
-    char_size = int(setting(profile, "Character size", "760"))
-    char_colors = {"body": setting(profile, "Character body", "5B4BB5"), "skin": fg,
-                   "ink": bg, "glow": setting(profile, "Character glow", accent)}
+    char_size = int(setting(profile, "Character size", "540"))
+    names = meta.get("cast") or [n.strip() for n in setting(profile, "Cast", "").split(",") if n.strip()]
+    specs = {}
+    if char_name == "cast":
+        cast_file = ROOT / "channels" / meta["channel"] / "cast.json"
+        if not cast_file.is_file():
+            sys.exit(f"profile sets Character: cast but {cast_file.relative_to(ROOT)} is missing")
+        specs = json.loads(cast_file.read_text())
+        unknown = [n for n in names if n not in specs]
+        if not names or unknown:
+            sys.exit(f"cast must name characters from cast.json {sorted(specs)}; got {names}")
+        char_size = min(char_size, int(size.split("x")[0]) // len(names))
 
     parts = chunks((folder / "script.txt").read_text(), per)
     if not parts:
@@ -106,10 +115,11 @@ def main():
     scale = total / sum(weights)
 
     with tempfile.TemporaryDirectory() as tmp:
-        filters, t = [], 0.0
+        filters, t, starts = [], 0.0, []
         for i, (part, w) in enumerate(zip(parts, weights)):
             start, end = t, t + w * scale if i < len(parts) - 1 else total + tail
             t = end
+            starts.append(start)
             tf = Path(tmp) / f"c{i}.txt"
             tf.write_text(textwrap.fill(part, width))
             color = accent if i == 0 else fg
@@ -129,20 +139,21 @@ def main():
         out = folder / "video.mp4"
         tail_args = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(out)]
         fps = 30
-        if char_name != "none":
-            char = importlib.import_module(f"characters.{char_name}")
+        if char_name == "cast":
+            char = importlib.import_module("characters.cast")
             n = math.ceil((total + tail) * fps)
+            pulse = lambda x: max([math.exp(-(x - st) * 5) for st in starts if 0 <= x - st < 1.2] or [0.0])
             level = envelope(folder / "voice.mp3", fps, n)
             graph = (f"[0:v][2:v]overlay=x=(W-w)/2:y=H-h-40:shortest=1[b];[b]{','.join(filters)}[v]")
             err = Path(tmp) / "ffmpeg.log"
             cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", source, "-i", str(folder / "voice.mp3"),
-                   "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{char_size}x{char_size}", "-r", str(fps), "-i", "-",
+                   "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{char_size * len(names)}x{char_size}", "-r", str(fps), "-i", "-",
                    "-filter_complex", graph, "-map", "[v]", "-map", "1:a"] + tail_args
             with open(err, "w") as ef:
                 proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=ef)
                 try:
                     for i in range(n):
-                        proc.stdin.write(char.draw(i / fps, level[i], char_size, char_colors).tobytes())
+                        proc.stdin.write(char.render_strip(specs, names, i / fps, level[i], char_size, pulse(i / fps)).tobytes())
                     proc.stdin.close()
                 except BrokenPipeError:
                     pass
@@ -156,7 +167,7 @@ def main():
             if r.returncode:
                 sys.exit("ffmpeg failed:\n" + r.stderr[-800:])
 
-    meta.update({"video_seconds": round(total + tail, 2), "video_size": size, "chunks": len(parts)})
+    meta.update({"video_seconds": round(total + tail, 2), "video_size": size, "chunks": len(parts), "cast": names if char_name == "cast" else []})
     (folder / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     print(f"Saved {out} ({len(parts)} chunks, {total + tail:.1f}s, {size})")
 
