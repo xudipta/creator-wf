@@ -20,6 +20,8 @@ Warm, quick, silly. The family loves each other and still fails at everything. J
 - No filler openers. No call to action except an optional question for the viewer.
 
 ## Comedy rules
+Full rulebook and pass/fail checklist: `channels/cat-comedy/comedy.md`. Read it first and run the checklist before showing a script.
+
 - Show the joke, do not explain it. If the picture can do the gag (bowl empties, emote pops up, sound effect), use `fx`, `emote` or `sfx` on the line instead of describing it in words.
 - One premise, one escalation, one punchline. Cut anything that does not make the punchline land.
 - Open on the problem in the first line. No setup chatter.
