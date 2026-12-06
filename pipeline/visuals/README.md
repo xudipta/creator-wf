@@ -30,3 +30,15 @@ Dialogue lines can drive the picture and sound:
 - `emote`: `!`, `?`, `...` or `!?` pops up above the speaker.
 - `sfx`: pop, crunch, ding, boing, sad, whoosh, thud, mixed under the voice (`sfx_at` delays it). They are synthesised in `sfx.py`, no downloads.
 - `pause`: seconds of silence before the line (handled by the voice step).
+
+## Remotion engine (optional)
+
+Set `- Visuals engine: remotion` in a channel's Visual settings to render with Remotion (React) instead of Pillow.
+It gives springs, squash and hop on every line, a camera push-in and punch on reactions, a lit kitchen set and
+animated karaoke captions. Today it draws cats (`species: cat`) in the `kitchen` scene or on the gradient
+background; other casts fall back to the Pillow renderer with a warning, as does a machine without Node.
+
+- Needs Node 18+ and a Chromium. `npm install` runs automatically in `pipeline/visuals/remotion/` on first use
+  (`node_modules/` is gitignored). A Chromium at `/opt/pw-browsers/chromium` or `REMOTION_BROWSER` is used if set.
+- Render time is about 2 minutes for a 35 s video here (Pillow: under 1 minute).
+- Remotion is free for individuals and small companies; check its licence before using it in a larger business.

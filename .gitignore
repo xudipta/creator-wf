@@ -3,3 +3,4 @@ output/**/*.mp4
 models/
 __pycache__/
 *.pyc
+node_modules/

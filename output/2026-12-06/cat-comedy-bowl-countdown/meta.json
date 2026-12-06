@@ -16,5 +16,6 @@
   "video_size": "1080x1920",
   "chunks": 18,
   "issue": 40,
-  "status": "ready"
+  "status": "ready",
+  "engine": "remotion"
 }
