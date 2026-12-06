@@ -1,0 +1,20 @@
+{
+  "channel": "cat-comedy",
+  "slug": "bowl-half-empty",
+  "date": "2026-12-06",
+  "words": 82,
+  "idea": "Trending: hangry cat, the bowl is basically empty",
+  "cast": [
+    "biscuit",
+    "pepper",
+    "noodle"
+  ],
+  "voice_engine": "kokoro",
+  "voice": "am_michael",
+  "voice_seconds": 36.94,
+  "video_seconds": 37.54,
+  "video_size": "1080x1920",
+  "chunks": 20,
+  "issue": 38,
+  "status": "ready"
+}
