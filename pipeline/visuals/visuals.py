@@ -150,6 +150,28 @@ def main():
         sys.exit(f"speakers {bad} are not in the cast {names}")
     family = FONT_FAMILY.get(Path(font).stem, "DejaVu Sans")
 
+    engine = setting(profile, "Visuals engine", "pillow").lower()
+    if engine == "remotion" and char_name == "cast":
+        import remotion_engine
+        fps = 30
+        frames = math.ceil((total + tail) * fps)
+        with tempfile.TemporaryDirectory() as tmp:
+            audio = folder / "voice.mp3"
+            sfx_events = [(c["start"] + c.get("sfx_at", 0.0), c["sfx"]) for c in timing if c.get("sfx")]
+            if sfx_events:
+                import sfx
+                audio = sfx.mix(audio, sfx_events, Path(tmp) / "mix.wav")
+            theme = {"bg": bg, "bg2": setting(profile, "Background 2", bg), "fg": fg, "accent": accent,
+                     "fontSize": fsize, "captionPct": caption_pct, "bar": bar, "motion": float(setting(profile, "Background motion", "0.1"))}
+            why = remotion_engine.render(folder, audio, timing, specs, names, envelope(folder / "voice.mp3", fps, frames),
+                                         size, fps, frames, theme, scene_name, tmp)
+        if not why:
+            meta.update({"video_seconds": round(total + tail, 2), "video_size": size, "chunks": len(timing), "cast": names, "engine": "remotion"})
+            (folder / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+            print(f"Saved {folder / 'video.mp4'} ({len(timing)} chunks, {total + tail:.1f}s, {size}, remotion)")
+            return
+        print(f"warn: Remotion engine unavailable ({why}); using the Pillow renderer", file=sys.stderr)
+
     with tempfile.TemporaryDirectory() as tmp:
         ass = Path(tmp) / "captions.ass"
         ass.write_text(build_ass(timing, total, size, family, fsize, fg, accent, int(size.split("x")[1]) * caption_pct // 100, caption_colors))

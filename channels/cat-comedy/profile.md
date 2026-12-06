@@ -77,6 +77,7 @@ Machine-read by `pipeline/visuals/visuals.py`. Colours are hex without `#`.
 - Accent color: FFB347
 - Font size: 84
 - Chunk words: 8
+- Visuals engine: remotion
 - Scene: kitchen
 - Character: cast
 - Cast: biscuit, pepper
