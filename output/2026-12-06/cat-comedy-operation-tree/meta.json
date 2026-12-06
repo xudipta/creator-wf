@@ -1,0 +1,21 @@
+{
+  "channel": "cat-comedy",
+  "slug": "operation-tree",
+  "date": "2026-12-06",
+  "words": 59,
+  "idea": "Issue #44: cats vs the Christmas tree trend",
+  "cast": [
+    "pepper",
+    "biscuit",
+    "noodle"
+  ],
+  "voice_engine": "kokoro",
+  "voice": "am_michael",
+  "voice_seconds": 27.17,
+  "video_seconds": 27.77,
+  "video_size": "1080x1920",
+  "chunks": 16,
+  "engine": "remotion",
+  "issue": 44,
+  "status": "ready"
+}
