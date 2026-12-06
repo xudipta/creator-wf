@@ -12,8 +12,9 @@ from PIL import Image, ImageDraw
 
 SS = 2  # supersampling for smooth edges
 HEADS = {"oval": (.21, .245), "round": (.245, .23)}
-EYES, BROWS, MOUTHS = {"round", "big", "dot"}, {"flat", "skeptic", "soft", "worried"}, {"line", "smirk"}
-HAIRS, ACCESSORIES = {"none", "tufts", "spiky", "bob"}, {"glasses", "mustache", "bowtie", "scarf", "hood", "freckles"}
+EYES, BROWS, MOUTHS = {"round", "big", "dot", "slit"}, {"flat", "skeptic", "soft", "worried"}, {"line", "smirk", "cat"}
+HAIRS, ACCESSORIES = {"none", "tufts", "spiky", "bob"}, {"glasses", "mustache", "bowtie", "scarf", "hood", "freckles",
+                                                "whiskers", "stripes", "patch", "tail", "collar"}
 
 
 def _rgb(h):
@@ -62,6 +63,12 @@ def validate(name, spec):
     for key in ("skin", "hair_color", "brow_color", "body_color", "collar", "accent", "rim"):
         v = spec.get(key, "")
         if len(v) != 6 or any(ch not in "0123456789abcdefABCDEF" for ch in v):
+            bad.append(f"{name}: {key} must be a 6-digit hex colour")
+    if spec.get("ears", "none") not in ("none", "cat"):
+        bad.append(f"{name}: ears must be none or cat")
+    for key in ("inner_ear", "muzzle", "iris", "patch_color"):
+        v = spec.get(key)
+        if v is not None and (len(v) != 6 or any(ch not in "0123456789abcdefABCDEF" for ch in v)):
             bad.append(f"{name}: {key} must be a 6-digit hex colour")
     return bad
 
@@ -116,6 +123,14 @@ def draw_character(spec, name, t, level, size, speaking, beat):
     def line(p, q, color, w):
         d.line([P(*p), P(*q)], fill=color, width=max(1, int(S * w)))
 
+    # cat tail, behind the torso
+    if "tail" in acc:
+        wag = math.sin(t * 3.2 + ph) * .04 + (math.sin(t * 14) * .03 * w if action == "laugh" else 0)
+        tx = .5 + b / 2
+        tpts = [P(tx - .05, 1.05), P(tx + .05, .94), P(tx + .07 + wag, .80), P(tx + .02 + wag * 1.5, .66)]
+        d.line(tpts, fill=skin, width=int(S * .06), joint="curve")
+        for q in (tpts[0], tpts[-1]):
+            d.ellipse([q[0] - S * .03, q[1] - S * .03, q[0] + S * .03, q[1] + S * .03], fill=skin)
     # torso
     a, c = P(.5 - b / 2, .66 + shoulder), P(.5 + b / 2, 1.3)
     d.rounded_rectangle([a[0], a[1], c[0], c[1]], radius=S * .14, fill=body)
@@ -134,9 +149,18 @@ def draw_character(spec, name, t, level, size, speaking, beat):
             k = 1.42 if i % 2 == 0 else 1.04
             pts.append(P(hx + rx * k * math.cos(ang), hy + ry * k * math.sin(ang)))
         d.polygon(pts, fill=hair)
+    # cat ears
+    if spec.get("ears") == "cat":
+        for s in (-1, 1):
+            tri = [P(hx + s * (rx + .01), hy - .08), P(hx + s * (rx - .015), hy - ry - .10), P(hx + s * .07, hy - ry + .01)]
+            d.polygon(tri, fill=skin)
+            cx, cy = sum(q[0] for q in tri) / 3, sum(q[1] for q in tri) / 3
+            inner = [(q[0] + (cx - q[0]) * .5, q[1] + (cy - q[1]) * .5) for q in tri]
+            d.polygon(inner, fill=_rgb(spec.get("inner_ear", "F6B8A8")))
     # ears, side tufts
     for s in (-1, 1):
-        ell(hx + s * rx, .41, .03, .045, fill=_shade(skin, .94))
+        if spec.get("ears") != "cat":
+            ell(hx + s * rx, .41, .03, .045, fill=_shade(skin, .94))
         if spec["hair"] == "tufts":
             ell(hx + s * (rx - .005), .33, .05, .075, fill=hair)
     # neck and neckwear
@@ -148,6 +172,9 @@ def draw_character(spec, name, t, level, size, speaking, beat):
         d.rounded_rectangle([a[0], a[1], c[0], c[1]], radius=S * .05, fill=collar)
         a, c = P(.56, .68), P(.64, .90)
         d.rounded_rectangle([a[0], a[1], c[0], c[1]], radius=S * .03, fill=_shade(collar, .9))
+    if "collar" in acc:
+        ell(.5, .685, .15, .028, fill=accent)
+        ell(.5, .72, .022, .022, fill=(255, 213, 79))
     if "bowtie" in acc:
         for s in (-1, 1):
             d.polygon([P(.5, .70), P(.5 + s * .095, .655), P(.5 + s * .095, .745)], fill=accent)
@@ -155,11 +182,22 @@ def draw_character(spec, name, t, level, size, speaking, beat):
     # head
     ell(hx + .008, hy + .008, rx, ry, fill=_shade(skin, .86))
     ell(hx, hy, rx, ry, fill=skin)
+    if "stripes" in acc:
+        for dx in (-.06, 0, .06):
+            line((hx + dx, .19), (hx + dx * .8, .26), hair, .016)
+    if "patch" in acc:
+        ell(hx - .13, .21, .06, .05, fill=_rgb(spec["patch_color"]))
+        ell(hx + .14, .45, .055, .05, fill=hair)
+    if spec.get("muzzle"):
+        ell(hx, .50, .115, .075, fill=_rgb(spec["muzzle"]))
     if "freckles" in acc:
         for s in (-1, 1):
             for dx, dy in ((0, 0), (.022, .012), (-.02, .016)):
                 ell(hx + s * .13 + dx, .45 + dy, .007, .007, fill=_shade(skin, .72))
-    ell(hx, .44, .018, .013, fill=_shade(skin, .82))
+    if spec["mouth"] == "cat":
+        d.polygon([P(hx - .024, .452), P(hx + .024, .452), P(hx, .48)], fill=(244, 143, 177))
+    else:
+        ell(hx, .44, .018, .013, fill=_shade(skin, .82))
     # eyes
     period = 3.0 + (seed % 10) / 7
     blink = ((t + ph) % period) < .15
@@ -170,6 +208,11 @@ def draw_character(spec, name, t, level, size, speaking, beat):
             ell(ex, ey, .03, .038 * (.15 if blink else widen * eye_open), fill=ink)
             if not blink:
                 ell(ex - .008, ey - .012, .009, .009, fill=(255, 255, 255))
+        elif spec["eyes"] == "slit":
+            ell(ex, ey, .062, .072 * (.12 if blink else widen * eye_open), fill=_rgb(spec["iris"]))
+            if not blink:
+                ell(ex + lx, ey + ly, .012 + (widen - 1) * .04, .056, fill=ink)
+                ell(ex + lx - .016, ey + ly - .022, .009, .009, fill=(255, 255, 255))
         else:
             big = spec["eyes"] == "big"
             w, h = (.072, .09) if big else (.06, .07)
@@ -203,11 +246,16 @@ def draw_character(spec, name, t, level, size, speaking, beat):
             p, q = (inner, y0 + slant), (outer, y0 - slant)
         line(p, q, brow_c, .015)
     # mouth, moustache
-    my = .525 if "mustache" in acc else .505
+    my = .53 if spec["mouth"] == "cat" else (.525 if "mustache" in acc else .505)
     if speaking:
         ell(hx, my, .04, .006 + level * .05, fill=ink)
     elif mouth_open > .004:
         ell(hx, my, .04, .006 + mouth_open, fill=ink)
+    elif spec["mouth"] == "cat":
+        line((hx, .478), (hx, my - .012), ink, .006)
+        for s in (-1, 1):
+            a, c = P(hx + (s - 1) * .022 - (0 if s > 0 else 0), my - .022), P(hx + (s + 1) * .022, my + .018)
+            d.arc([a[0], a[1], c[0], c[1]], 0, 180, fill=ink, width=max(2, int(S * .008)))
     elif spec["mouth"] == "smirk":
         line((hx - .035, my), (hx + .02, my), ink, .011)
         line((hx + .02, my), (hx + .05, my - .02), ink, .011)
@@ -216,6 +264,10 @@ def draw_character(spec, name, t, level, size, speaking, beat):
     if "mustache" in acc:
         for s in (-1, 1):
             ell(hx + s * .034, .488, .05, .024, fill=hair)
+    if "whiskers" in acc:
+        for s in (-1, 1):
+            for k in (-1, 0, 1):
+                line((hx + s * .085, .51 + k * .012), (hx + s * .215, .485 + k * .05), (245, 245, 245), .005)
     # front hair (cap over forehead)
     if spec["hair"] in ("bob", "spiky"):
         a, c = P(hx - rx, hy - ry), P(hx + rx, hy + ry)

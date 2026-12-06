@@ -74,7 +74,7 @@ Large video files do not belong in git. Store them in cloud storage (for example
 
 1. **philosophy** first: narration over text and simple visuals is the easiest to automate.
 2. **cat-infographics** second.
-3. **cat-comedy** last: character animation is the hardest part. Design the cat family once as vector art, then animate it with code.
+3. **cat-comedy** last: character animation is the hardest part. Design the cat family once as vector art, then animate it with code. (The owner asked to start it early, after philosophy: the Whiskerton family, with a voice per cat and dialogue scripts. See `channels/cat-comedy/`.)
 
 ## Repo rules (apply to every change, including docs)
 
