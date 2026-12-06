@@ -20,3 +20,13 @@ With `Character: cast` the profile's characters are drawn in the lower part of t
 - The first character narrates: its mouth follows the narration loudness. The others react at each new line with a varied action (nod, tilt, hand to chin, shrug, lean in, surprise, laugh). The speaker gestures with its arms: it points, puts a hand to its chin, opens its hands, and beats the air in time with the narration.
 - Everyone blinks, bobs and looks around on their own timing. Needs Pillow (`pip install pillow`).
 - `Character: none` gives text only. `Character size` is the per-character size; it shrinks automatically so the cast fits the width.
+
+## Scenes, props and sound effects
+
+`Scene: kitchen` in the profile draws a backdrop (wall, window, clock, lamp, counter, floor) and a stage layer with props and the cast. Scenes are modules in `scenes/` (`STAGE_H`, `backdrop`, `draw_props`, `draw_emote`); add one for a new set. Without `Scene`, the plain gradient background is used.
+
+Dialogue lines can drive the picture and sound:
+- `fx`: `{"bowl": 0..1}` sets the food level (changes over half a second, with a shake). `fx_at` delays it by seconds.
+- `emote`: `!`, `?`, `...` or `!?` pops up above the speaker.
+- `sfx`: pop, crunch, ding, boing, sad, whoosh, thud, mixed under the voice (`sfx_at` delays it). They are synthesised in `sfx.py`, no downloads.
+- `pause`: seconds of silence before the line (handled by the voice step).

@@ -1,9 +1,9 @@
 {
   "channel": "cat-comedy",
-  "slug": "bowl-half-empty",
+  "slug": "bowl-countdown",
   "date": "2026-12-06",
-  "words": 82,
-  "idea": "Trending: hangry cat, the bowl is basically empty",
+  "words": 65,
+  "idea": "Trending: hangry cat; the bowl empties while the cats argue about it",
   "cast": [
     "biscuit",
     "pepper",
@@ -11,10 +11,10 @@
   ],
   "voice_engine": "kokoro",
   "voice": "am_michael",
-  "voice_seconds": 36.94,
-  "video_seconds": 37.54,
+  "voice_seconds": 33.02,
+  "video_seconds": 33.62,
   "video_size": "1080x1920",
-  "chunks": 20,
-  "issue": 38,
+  "chunks": 18,
+  "issue": 40,
   "status": "ready"
 }

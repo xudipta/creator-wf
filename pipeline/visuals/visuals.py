@@ -8,6 +8,7 @@ Needs script.txt, voice.mp3 and meta.json in the folder. Style comes from the
 videos go to cloud storage) and records video_seconds in meta.json.
 """
 import argparse, array, importlib, json, math, re, subprocess, sys, tempfile
+from PIL import Image
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -112,6 +113,8 @@ def main():
     bg2 = setting(profile, "Background 2", bg)
     motion = setting(profile, "Background motion", "0.1")
     bar = setting(profile, "Progress bar", "no").lower() == "yes"
+    scene_name = setting(profile, "Scene", "none")
+    caption_pct = int(setting(profile, "Caption position", "45"))
     char_name = setting(profile, "Character", "none")
     char_size = int(setting(profile, "Character size", "540"))
     names = meta.get("cast") or [n.strip() for n in setting(profile, "Cast", "").split(",") if n.strip()]
@@ -149,7 +152,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         ass = Path(tmp) / "captions.ass"
-        ass.write_text(build_ass(timing, total, size, family, fsize, fg, accent, int(size.split("x")[1]) * 45 // 100, caption_colors))
+        ass.write_text(build_ass(timing, total, size, family, fsize, fg, accent, int(size.split("x")[1]) * caption_pct // 100, caption_colors))
         filters = [f"subtitles=filename='{esc_path(ass)}':fontsdir='{esc_path(Path(font).parent)}'"]
         if bar:
             filters.append(f"drawbox=x=0:y=ih-16:w='iw*min(1,t/{total:.3f})':h=16:color=0x{accent}@0.9:t=fill")
@@ -165,23 +168,71 @@ def main():
         fps = 30
         if char_name == "cast":
             char = importlib.import_module("characters.cast")
+            W, H = (int(v) for v in size.split("x"))
             n = math.ceil((total + tail) * fps)
+            scene = importlib.import_module(f"scenes.{scene_name}") if scene_name != "none" else None
+
             def beat_at(x):
                 idx = max([k for k, st in enumerate(starts) if st <= x] or [0])
                 nxt = starts[idx + 1] if idx + 1 < len(starts) else total
                 return {"idx": idx, "since": max(0.0, x - starts[idx]), "dur": max(0.3, nxt - starts[idx]),
                         "speaker": timing[idx].get("who")}
+
+            fx_events = sorted((c["start"] + c.get("fx_at", 0.0), k, v) for c in timing for k, v in (c.get("fx") or {}).items())
+            emotes = [(c["start"], c.get("who"), c["emote"]) for c in timing if c.get("emote")]
+            sfx_events = [(c["start"] + c.get("sfx_at", 0.0), c["sfx"]) for c in timing if c.get("sfx")]
+
+            def state_at(x):
+                st = {}
+                for key in {k for _, k, _ in fx_events}:
+                    evs = [(s_, v) for s_, k, v in fx_events if k == key]
+                    value = old = evs[0][1] if evs[0][0] < 0.05 else 1.0
+                    for s_, v in evs:
+                        if x < s_:
+                            break
+                        value, old = old + (v - old) * min(1.0, (x - s_) / 0.5), v
+                        if key == "bowl" and x - s_ < 0.5:
+                            st["bowl_shake"] = 1.0
+                    st[key] = value
+                return st
+
+            def frame(i):
+                x = i / fps
+                strip = char.render_strip(specs, names, x, level[i], char_size, beat_at(x))
+                if not scene:
+                    return strip
+                stage = Image.new("RGBA", (W, scene.STAGE_H), (0, 0, 0, 0))
+                scene.draw_props(stage, x, state_at(x))
+                x0, y0 = (W - strip.size[0]) // 2, scene.STAGE_H - char_size - 10
+                stage.alpha_composite(strip, (x0, y0))
+                for st_, who, glyph in emotes:
+                    if who in names and 0 <= x - st_ <= 1.1:
+                        scene.draw_emote(stage, x0 + names.index(who) * char_size + char_size // 2, y0 - 10, glyph, x - st_, font)
+                return stage
+
             level = envelope(folder / "voice.mp3", fps, n)
-            graph = (f"[0:v][2:v]overlay=x=(W-w)/2:y=H-h-40:shortest=1[b];[b]{','.join(filters)}[v]")
+            audio = folder / "voice.mp3"
+            if sfx_events:
+                import sfx
+                audio = sfx.mix(folder / "voice.mp3", sfx_events, Path(tmp) / "mix.wav")
+            first = frame(0)
+            if scene:
+                bg_png = Path(tmp) / "bg.png"
+                scene.backdrop(W, H).save(bg_png)
+                src = ["-loop", "1", "-framerate", str(fps), "-t", dur, "-i", str(bg_png)]
+                graph = f"[0:v][2:v]overlay=x=0:y=H-h:shortest=1[b];[b]{','.join(filters)}[v]"
+            else:
+                src = ["-f", "lavfi", "-i", source]
+                graph = f"[0:v][2:v]overlay=x=(W-w)/2:y=H-h-40:shortest=1[b];[b]{','.join(filters)}[v]"
             err = Path(tmp) / "ffmpeg.log"
-            cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", source, "-i", str(folder / "voice.mp3"),
-                   "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{char_size * len(names)}x{char_size}", "-r", str(fps), "-i", "-",
+            cmd = ["ffmpeg", "-y", *src, "-i", str(audio),
+                   "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{first.size[0]}x{first.size[1]}", "-r", str(fps), "-i", "-",
                    "-filter_complex", graph, "-map", "[v]", "-map", "1:a"] + tail_args
             with open(err, "w") as ef:
                 proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=ef)
                 try:
                     for i in range(n):
-                        proc.stdin.write(char.render_strip(specs, names, i / fps, level[i], char_size, beat_at(i / fps)).tobytes())
+                        proc.stdin.write((first if i == 0 else frame(i)).tobytes())
                     proc.stdin.close()
                 except BrokenPipeError:
                     pass

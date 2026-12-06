@@ -14,10 +14,20 @@ General cat lovers and adults who like humour. Gentle, relatable family-sitcom c
 Warm, quick, silly. The family loves each other and still fails at everything. Jokes land on character: Biscuit schemes and fails, Pepper is unimpressed, Noodle causes chaos, Waffles falls asleep then says something strangely wise.
 
 ## Format
-- Length: 20 to 40 seconds, 50 to 100 spoken words. Dialogue between 2 to 3 cats; each line is short.
+- Length: 20 to 40 seconds, 40 to 80 spoken words. Dialogue between 2 to 3 cats; each line is short.
 - Structure: hook line in the first 2 seconds, setup, escalation (rule of three), a punchline, ideally a short tag after it.
 - Lines are written per speaker: `{"who": "biscuit", "text": "..."}`. Keep lines under about 15 words.
 - No filler openers. No call to action except an optional question for the viewer.
+
+## Comedy rules
+- Show the joke, do not explain it. If the picture can do the gag (bowl empties, emote pops up, sound effect), use `fx`, `emote` or `sfx` on the line instead of describing it in words.
+- One premise, one escalation, one punchline. Cut anything that does not make the punchline land.
+- Open on the problem in the first line. No setup chatter.
+- Rule of three: two similar beats, the third breaks the pattern.
+- Specific beats generic: "three in the morning" beats "at night".
+- Use `pause` (0.4 to 0.8 seconds) right before the punchline and after a big reaction. Silence is the comic timing.
+- End on a short flat reaction line (Pepper), or a callback to the first line. Do not add a moral.
+- Line options: `pause` (silence before the line, seconds), `fx` ({"bowl": 0 to 1} food level in the kitchen scene), `emote` ("!", "?", "..." or "!?" above the speaker), `sfx` (pop, crunch, ding, boing, sad, whoosh, thud).
 
 ## Voice
 Each cat has its own consistent Kokoro voice, set in `cast.json` and never changed between episodes.
@@ -67,6 +77,7 @@ Machine-read by `pipeline/visuals/visuals.py`. Colours are hex without `#`.
 - Accent color: FFB347
 - Font size: 84
 - Chunk words: 8
+- Scene: kitchen
 - Character: cast
 - Cast: biscuit, pepper
 - Character size: 540
