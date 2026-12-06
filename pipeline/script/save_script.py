@@ -4,6 +4,7 @@ import argparse, datetime, json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+SFX_NAMES = {"pop", "crunch", "ding", "boing", "sad", "whoosh", "thud"}  # keep in step with pipeline/visuals/sfx.py
 
 
 def limit(profile, pattern, default):
@@ -43,6 +44,15 @@ def main():
                 errors.append(f"line {i} needs who and text")
             elif known and ln["who"] not in known:
                 errors.append(f"line {i}: unknown character {ln['who']!r} (known: {sorted(known)})")
+            if isinstance(ln, dict):
+                if "pause" in ln and not (isinstance(ln["pause"], (int, float)) and 0 <= ln["pause"] <= 2):
+                    errors.append(f"line {i}: pause must be a number of seconds from 0 to 2")
+                if "sfx" in ln and ln["sfx"] not in SFX_NAMES:
+                    errors.append(f"line {i}: unknown sfx {ln['sfx']!r} (known: {sorted(SFX_NAMES)})")
+                if "emote" in ln and ln["emote"] not in ("!", "?", "...", "!?"):
+                    errors.append(f"line {i}: emote must be one of ! ? ... !?")
+                if "fx" in ln and not (isinstance(ln["fx"], dict) and all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in ln["fx"].values())):
+                    errors.append(f"line {i}: fx must be a mapping of name to a number from 0 to 1")
         data["script"] = " ".join(str(ln.get("text", "")).strip() for ln in lines if isinstance(ln, dict))
     words = len(data.get("script", "").split())
     if not lo <= words <= hi:

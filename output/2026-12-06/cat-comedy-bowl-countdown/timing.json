@@ -1,0 +1,495 @@
+{
+ "chunks": [
+  {
+   "text": "Pepper.",
+   "start": 0.0,
+   "end": 0.651,
+   "words": [
+    {
+     "w": "Pepper.",
+     "start": 0.0,
+     "end": 0.651
+    }
+   ],
+   "fx": {
+    "bowl": 0.5
+   },
+   "emote": "!",
+   "who": "biscuit"
+  },
+  {
+   "text": "The bowl is half empty.",
+   "start": 0.911,
+   "end": 2.617,
+   "words": [
+    {
+     "w": "The",
+     "start": 0.911,
+     "end": 1.207
+    },
+    {
+     "w": "bowl",
+     "start": 1.207,
+     "end": 1.578
+    },
+    {
+     "w": "is",
+     "start": 1.578,
+     "end": 1.801
+    },
+    {
+     "w": "half",
+     "start": 1.801,
+     "end": 2.172
+    },
+    {
+     "w": "empty.",
+     "start": 2.172,
+     "end": 2.617
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "It is half full.",
+   "start": 2.897,
+   "end": 4.092,
+   "words": [
+    {
+     "w": "It",
+     "start": 2.897,
+     "end": 3.121
+    },
+    {
+     "w": "is",
+     "start": 3.121,
+     "end": 3.345
+    },
+    {
+     "w": "half",
+     "start": 3.345,
+     "end": 3.719
+    },
+    {
+     "w": "full.",
+     "start": 3.719,
+     "end": 4.092
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "You see a bowl.",
+   "start": 4.372,
+   "end": 5.545,
+   "words": [
+    {
+     "w": "You",
+     "start": 4.372,
+     "end": 4.685
+    },
+    {
+     "w": "see",
+     "start": 4.685,
+     "end": 4.998
+    },
+    {
+     "w": "a",
+     "start": 4.998,
+     "end": 5.154
+    },
+    {
+     "w": "bowl.",
+     "start": 5.154,
+     "end": 5.545
+    }
+   ],
+   "fx": {
+    "bowl": 0.2
+   },
+   "fx_at": 2.2,
+   "sfx": "crunch",
+   "sfx_at": 2.2,
+   "who": "biscuit"
+  },
+  {
+   "text": "I see a countdown to starvation.",
+   "start": 5.805,
+   "end": 8.045,
+   "words": [
+    {
+     "w": "I",
+     "start": 5.805,
+     "end": 5.945
+    },
+    {
+     "w": "see",
+     "start": 5.945,
+     "end": 6.225
+    },
+    {
+     "w": "a",
+     "start": 6.225,
+     "end": 6.365
+    },
+    {
+     "w": "countdown",
+     "start": 6.365,
+     "end": 7.065
+    },
+    {
+     "w": "to",
+     "start": 7.065,
+     "end": 7.275
+    },
+    {
+     "w": "starvation.",
+     "start": 7.275,
+     "end": 8.045
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "You ate that half twenty minutes ago.",
+   "start": 8.325,
+   "end": 10.8,
+   "words": [
+    {
+     "w": "You",
+     "start": 8.325,
+     "end": 8.593
+    },
+    {
+     "w": "ate",
+     "start": 8.593,
+     "end": 8.86
+    },
+    {
+     "w": "that",
+     "start": 8.86,
+     "end": 9.195
+    },
+    {
+     "w": "half",
+     "start": 9.195,
+     "end": 9.529
+    },
+    {
+     "w": "twenty",
+     "start": 9.529,
+     "end": 9.997
+    },
+    {
+     "w": "minutes",
+     "start": 9.997,
+     "end": 10.532
+    },
+    {
+     "w": "ago.",
+     "start": 10.532,
+     "end": 10.8
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "And I would like it back.",
+   "start": 11.08,
+   "end": 12.637,
+   "words": [
+    {
+     "w": "And",
+     "start": 11.08,
+     "end": 11.329
+    },
+    {
+     "w": "I",
+     "start": 11.329,
+     "end": 11.454
+    },
+    {
+     "w": "would",
+     "start": 11.454,
+     "end": 11.828
+    },
+    {
+     "w": "like",
+     "start": 11.828,
+     "end": 12.139
+    },
+    {
+     "w": "it",
+     "start": 12.139,
+     "end": 12.326
+    },
+    {
+     "w": "back.",
+     "start": 12.326,
+     "end": 12.637
+    }
+   ],
+   "fx": {
+    "bowl": 0
+   },
+   "fx_at": 0.4,
+   "sfx": "crunch",
+   "sfx_at": 0.4,
+   "who": "biscuit"
+  },
+  {
+   "text": "Biscuit.",
+   "start": 13.417,
+   "end": 14.42,
+   "words": [
+    {
+     "w": "Biscuit.",
+     "start": 13.417,
+     "end": 14.42
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "Look at the bowl.",
+   "start": 14.68,
+   "end": 16.003,
+   "words": [
+    {
+     "w": "Look",
+     "start": 14.68,
+     "end": 15.069
+    },
+    {
+     "w": "at",
+     "start": 15.069,
+     "end": 15.302
+    },
+    {
+     "w": "the",
+     "start": 15.302,
+     "end": 15.614
+    },
+    {
+     "w": "bowl.",
+     "start": 15.614,
+     "end": 16.003
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "It is empty.",
+   "start": 16.983,
+   "end": 18.135,
+   "words": [
+    {
+     "w": "It",
+     "start": 16.983,
+     "end": 17.271
+    },
+    {
+     "w": "is",
+     "start": 17.271,
+     "end": 17.559
+    },
+    {
+     "w": "empty.",
+     "start": 17.559,
+     "end": 18.135
+    }
+   ],
+   "emote": "!?",
+   "sfx": "boing",
+   "who": "biscuit"
+  },
+  {
+   "text": "Who would do this?!",
+   "start": 18.395,
+   "end": 19.717,
+   "words": [
+    {
+     "w": "Who",
+     "start": 18.395,
+     "end": 18.689
+    },
+    {
+     "w": "would",
+     "start": 18.689,
+     "end": 19.129
+    },
+    {
+     "w": "do",
+     "start": 19.129,
+     "end": 19.35
+    },
+    {
+     "w": "this?!",
+     "start": 19.35,
+     "end": 19.717
+    }
+   ],
+   "emote": "!",
+   "who": "biscuit"
+  },
+  {
+   "text": "Not me.",
+   "start": 19.997,
+   "end": 21.128,
+   "words": [
+    {
+     "w": "Not",
+     "start": 19.997,
+     "end": 20.643
+    },
+    {
+     "w": "me.",
+     "start": 20.643,
+     "end": 21.128
+    }
+   ],
+   "sfx": "pop",
+   "who": "noodle"
+  },
+  {
+   "text": "Noodle.",
+   "start": 21.908,
+   "end": 22.868,
+   "words": [
+    {
+     "w": "Noodle.",
+     "start": 21.908,
+     "end": 22.868
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "The bowl did it.",
+   "start": 23.448,
+   "end": 24.92,
+   "words": [
+    {
+     "w": "The",
+     "start": 23.448,
+     "end": 23.816
+    },
+    {
+     "w": "bowl",
+     "start": 23.816,
+     "end": 24.276
+    },
+    {
+     "w": "did",
+     "start": 24.276,
+     "end": 24.644
+    },
+    {
+     "w": "it.",
+     "start": 24.644,
+     "end": 24.92
+    }
+   ],
+   "who": "noodle"
+  },
+  {
+   "text": "Pepper.",
+   "start": 25.8,
+   "end": 26.451,
+   "words": [
+    {
+     "w": "Pepper.",
+     "start": 25.8,
+     "end": 26.451
+    }
+   ],
+   "sfx": "ding",
+   "who": "biscuit"
+  },
+  {
+   "text": "I was right.",
+   "start": 26.711,
+   "end": 27.777,
+   "words": [
+    {
+     "w": "I",
+     "start": 26.711,
+     "end": 26.888
+    },
+    {
+     "w": "was",
+     "start": 26.888,
+     "end": 27.244
+    },
+    {
+     "w": "right.",
+     "start": 27.244,
+     "end": 27.777
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "It is an emergency.",
+   "start": 28.037,
+   "end": 29.68,
+   "words": [
+    {
+     "w": "It",
+     "start": 28.037,
+     "end": 28.297
+    },
+    {
+     "w": "is",
+     "start": 28.297,
+     "end": 28.556
+    },
+    {
+     "w": "an",
+     "start": 28.556,
+     "end": 28.815
+    },
+    {
+     "w": "emergency.",
+     "start": 28.815,
+     "end": 29.68
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "Nobody is happy about that.",
+   "start": 30.76,
+   "end": 32.979,
+   "words": [
+    {
+     "w": "Nobody",
+     "start": 30.76,
+     "end": 31.335
+    },
+    {
+     "w": "is",
+     "start": 31.335,
+     "end": 31.582
+    },
+    {
+     "w": "happy",
+     "start": 31.582,
+     "end": 32.075
+    },
+    {
+     "w": "about",
+     "start": 32.075,
+     "end": 32.568
+    },
+    {
+     "w": "that.",
+     "start": 32.568,
+     "end": 32.979
+    }
+   ],
+   "sfx": "sad",
+   "who": "pepper"
+  }
+ ]
+}

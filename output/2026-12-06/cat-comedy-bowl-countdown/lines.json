@@ -1,0 +1,82 @@
+[
+  {
+    "who": "biscuit",
+    "text": "Pepper. The bowl is half empty.",
+    "emote": "!",
+    "fx": {
+      "bowl": 0.5
+    }
+  },
+  {
+    "who": "pepper",
+    "text": "It is half full."
+  },
+  {
+    "who": "biscuit",
+    "text": "You see a bowl. I see a countdown to starvation.",
+    "fx": {
+      "bowl": 0.2
+    },
+    "fx_at": 2.2,
+    "sfx": "crunch",
+    "sfx_at": 2.2
+  },
+  {
+    "who": "pepper",
+    "text": "You ate that half twenty minutes ago."
+  },
+  {
+    "who": "biscuit",
+    "text": "And I would like it back.",
+    "fx": {
+      "bowl": 0
+    },
+    "fx_at": 0.4,
+    "sfx": "crunch",
+    "sfx_at": 0.4
+  },
+  {
+    "who": "pepper",
+    "text": "Biscuit. Look at the bowl.",
+    "pause": 0.5
+  },
+  {
+    "who": "biscuit",
+    "text": "It is empty.",
+    "pause": 0.7,
+    "emote": "!?",
+    "sfx": "boing"
+  },
+  {
+    "who": "biscuit",
+    "text": "Who would do this?!",
+    "emote": "!"
+  },
+  {
+    "who": "noodle",
+    "text": "Not me.",
+    "sfx": "pop"
+  },
+  {
+    "who": "pepper",
+    "text": "Noodle.",
+    "pause": 0.5
+  },
+  {
+    "who": "noodle",
+    "text": "The bowl did it.",
+    "pause": 0.3
+  },
+  {
+    "who": "biscuit",
+    "text": "Pepper. I was right. It is an emergency.",
+    "pause": 0.6,
+    "sfx": "ding"
+  },
+  {
+    "who": "pepper",
+    "text": "Nobody is happy about that.",
+    "pause": 0.8,
+    "sfx": "sad"
+  }
+]

@@ -88,15 +88,21 @@ def synth_chunks(engine, voice, parts, speed, tmp, whos=None, cast=None):
     return wavs
 
 
-def join_chunks(parts, wavs, out_path, whos=None):
+def join_chunks(parts, wavs, out_path, whos=None, extras=None):
     """Concatenate chunk audio with natural pauses; return the file and exact chunk/word times."""
     rate, pcm, t, timing = 24000, bytearray(), 0.0, []
     for i, (part, wav) in enumerate(zip(parts, wavs)):
         with wave.open(str(wav)) as w:
             data, n = w.readframes(w.getnframes()), w.getnframes()
         dur = n / rate
+        lead = float((extras[i] or {}).get("pause", 0)) if extras else 0.0
+        if lead:  # comic beat of silence before this line
+            pcm += b"\x00\x00" * int(rate * lead)
+            t += lead
         item = {"text": part, "start": round(t, 3), "end": round(t + dur, 3),
                 "words": textsplit.word_times(part, t, t + dur)}
+        if extras and extras[i]:
+            item.update({k: v for k, v in extras[i].items() if k != "pause"})
         if whos and whos[i]:
             item["who"] = whos[i]
         timing.append(item)
@@ -144,11 +150,16 @@ def main():
     lines_file, cast_file = folder / "lines.json", ROOT / "channels" / meta["channel"] / "cast.json"
     cast = json.loads(cast_file.read_text()) if cast_file.is_file() else {}
     if lines_file.is_file():  # dialogue: every caption chunk remembers who says it
-        spoken = [(ln["who"], c) for ln in json.loads(lines_file.read_text()) for c in textsplit.chunks(ln["text"], per)]
+        spoken = []
+        for ln in json.loads(lines_file.read_text()):
+            extras = {k: ln[k] for k in ("pause", "fx", "fx_at", "emote", "sfx", "sfx_at") if k in ln}
+            for n, c in enumerate(textsplit.chunks(ln["text"], per)):
+                spoken.append((ln["who"], c, extras if n == 0 else {}))  # effects fire on a line's first chunk
     else:
-        spoken = [(None, c) for c in textsplit.chunks(script.read_text(), per)]
-    parts = [c for _, c in spoken]
-    whos = [w for w, _ in spoken]
+        spoken = [(None, c, {}) for c in textsplit.chunks(script.read_text(), per)]
+    parts = [c for _, c, _ in spoken]
+    whos = [w for w, _, _ in spoken]
+    extras_list = [e for _, _, e in spoken]
     if not parts:
         sys.exit("script.txt is empty")
 
@@ -168,7 +179,7 @@ def main():
                 print(f"warn: engine {engine} failed: {str(err).strip()[:200]}", file=sys.stderr)
         if not used:
             sys.exit("all voice engines failed")
-        joined, timing = join_chunks(parts, wavs, tmp / "all.wav", whos)
+        joined, timing = join_chunks(parts, wavs, tmp / "all.wav", whos, extras_list)
         out = folder / "voice.mp3"
         run(["ffmpeg", "-y", "-i", str(joined), "-ar", "44100", "-ac", "1", str(out)])
     (folder / "timing.json").write_text(json.dumps({"chunks": timing}, indent=1) + "\n")

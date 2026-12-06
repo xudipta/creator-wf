@@ -15,3 +15,5 @@ To swap in a paid model later, replace only the step that produces `result.json`
 ## Dialogue
 
 Instead of `script`, a result can carry `lines`: `[{"who": "biscuit", "text": "..."}]`. `who` must be a character in the channel's `cast.json`. The step writes `lines.json`, sets `script.txt` to the joined text (so the word-count check still applies) and fills `cast` from the speakers. The voice step then uses each character's own voice and speed from `cast.json` (kokoro engine), and the visuals step lets the speaking character gesture while the others react. Captions take the speaker's `caption` colour.
+
+Each line may also carry `pause`, `fx`, `fx_at`, `emote`, `sfx`, `sfx_at` (see `pipeline/visuals/README.md`). They are validated here.
