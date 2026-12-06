@@ -1,0 +1,19 @@
+{
+  "channel": "philosophy",
+  "slug": "party-absence",
+  "date": "2026-12-06",
+  "words": 98,
+  "idea": "Trending: everybody goes out partying except me, as philosophy",
+  "cast": [
+    "sir-poddar",
+    "nova"
+  ],
+  "voice_engine": "kokoro",
+  "voice": "am_michael",
+  "voice_seconds": 39.97,
+  "video_seconds": 40.57,
+  "video_size": "1080x1920",
+  "chunks": 15,
+  "issue": 32,
+  "status": "ready"
+}
