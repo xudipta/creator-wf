@@ -2,7 +2,7 @@
 a channel describes them in channels/<channel>/cast.json and this module draws them.
 
 render_strip(specs, names, t, level, size, beat) -> RGBA image (len(names)*size wide).
-The first name speaks (mouth follows `level`, 0..1, and it gestures); the others react.
+The speaker is beat["speaker"] if given, else the first name: its mouth follows `level` (0..1) and it gestures; the others react.
 `beat` = {"idx": caption line number, "since": seconds into the line, "dur": line length};
 each new line triggers a new action per character (nod, tilt, chin, shrug, lean, surprise, laugh). See channels/philosophy/characters.md for the vocabulary.
 """
@@ -66,7 +66,7 @@ def validate(name, spec):
             bad.append(f"{name}: {key} must be a 6-digit hex colour")
     if spec.get("ears", "none") not in ("none", "cat"):
         bad.append(f"{name}: ears must be none or cat")
-    for key in ("inner_ear", "muzzle", "iris", "patch_color"):
+    for key in ("inner_ear", "muzzle", "iris", "patch_color", "caption"):
         v = spec.get(key)
         if v is not None and (len(v) != 6 or any(ch not in "0123456789abcdefABCDEF" for ch in v)):
             bad.append(f"{name}: {key} must be a 6-digit hex colour")
@@ -305,8 +305,9 @@ def draw_character(spec, name, t, level, size, speaking, beat):
 
 
 def render_strip(specs, names, t, level, size, beat):
+    speaker = beat.get("speaker") or names[0]
     strip = Image.new("RGBA", (size * len(names), size), (0, 0, 0, 0))
     for i, n in enumerate(names):
-        strip.alpha_composite(draw_character(specs[n], n, t, level if i == 0 else 0.0, size, i == 0, beat),
+        strip.alpha_composite(draw_character(specs[n], n, t, level if n == speaker else 0.0, size, n == speaker, beat),
                               (i * size, 0))
     return strip

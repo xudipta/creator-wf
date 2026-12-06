@@ -71,28 +71,38 @@ def espeak(text_file, wav, voice, speed):
 ENGINES = {"kokoro": kokoro, "edge": edge, "piper": piper, "espeak": espeak}
 
 
-def synth_chunks(engine, voice, parts, speed, tmp):
-    """Synthesise every caption chunk on its own, as 24 kHz mono wav files."""
+def synth_chunks(engine, voice, parts, speed, tmp, whos=None, cast=None):
+    """Synthesise every caption chunk on its own, as 24 kHz mono wav files.
+    With the kokoro engine each speaker uses the voice and speed from the channel's cast.json."""
     wavs = []
     for i, part in enumerate(parts):
         text_file, raw, wav = tmp / f"p{i}.txt", tmp / f"p{i}.raw", tmp / f"p{i}.wav"
         text_file.write_text(part)
-        ENGINES[engine](text_file, raw, voice, speed)
+        v, sp = voice, speed
+        who = whos[i] if whos else None
+        if who and engine == "kokoro" and cast.get(who, {}).get("voice"):
+            v, sp = cast[who]["voice"], int(round(speed * cast[who].get("speed", 1.0)))
+        ENGINES[engine](text_file, raw, v, sp)
         run(["ffmpeg", "-y", "-i", str(raw), "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(wav)])
         wavs.append(wav)
     return wavs
 
 
-def join_chunks(parts, wavs, out_path):
+def join_chunks(parts, wavs, out_path, whos=None):
     """Concatenate chunk audio with natural pauses; return the file and exact chunk/word times."""
     rate, pcm, t, timing = 24000, bytearray(), 0.0, []
     for i, (part, wav) in enumerate(zip(parts, wavs)):
         with wave.open(str(wav)) as w:
             data, n = w.readframes(w.getnframes()), w.getnframes()
         dur = n / rate
-        timing.append({"text": part, "start": round(t, 3), "end": round(t + dur, 3),
-                       "words": textsplit.word_times(part, t, t + dur)})
+        item = {"text": part, "start": round(t, 3), "end": round(t + dur, 3),
+                "words": textsplit.word_times(part, t, t + dur)}
+        if whos and whos[i]:
+            item["who"] = whos[i]
+        timing.append(item)
         gap = textsplit.gap_after(part) if i < len(parts) - 1 else 0.0
+        if whos and i < len(parts) - 1 and whos[i + 1] != whos[i]:
+            gap = max(gap, 0.28)  # a beat when the speaker changes
         pcm += data + b"\x00\x00" * int(rate * gap)
         t += dur + gap
     with wave.open(str(out_path), "wb") as w:
@@ -130,7 +140,15 @@ def main():
     else:
         plan = [p for p in (main_pair, fb_pair) if p[0]]
 
-    parts = textsplit.chunks(script.read_text(), int(setting(profile, "Chunk words", "8")))
+    per = int(setting(profile, "Chunk words", "8"))
+    lines_file, cast_file = folder / "lines.json", ROOT / "channels" / meta["channel"] / "cast.json"
+    cast = json.loads(cast_file.read_text()) if cast_file.is_file() else {}
+    if lines_file.is_file():  # dialogue: every caption chunk remembers who says it
+        spoken = [(ln["who"], c) for ln in json.loads(lines_file.read_text()) for c in textsplit.chunks(ln["text"], per)]
+    else:
+        spoken = [(None, c) for c in textsplit.chunks(script.read_text(), per)]
+    parts = [c for _, c in spoken]
+    whos = [w for w, _ in spoken]
     if not parts:
         sys.exit("script.txt is empty")
 
@@ -142,7 +160,7 @@ def main():
                 print(f"warn: unknown engine {engine!r}", file=sys.stderr)
                 continue
             try:
-                wavs = synth_chunks(engine, voice, parts, speed, tmp)
+                wavs = synth_chunks(engine, voice, parts, speed, tmp, whos, cast)
                 used = (engine, voice)
                 break
             except (subprocess.CalledProcessError, RuntimeError) as e:
@@ -150,7 +168,7 @@ def main():
                 print(f"warn: engine {engine} failed: {str(err).strip()[:200]}", file=sys.stderr)
         if not used:
             sys.exit("all voice engines failed")
-        joined, timing = join_chunks(parts, wavs, tmp / "all.wav")
+        joined, timing = join_chunks(parts, wavs, tmp / "all.wav", whos)
         out = folder / "voice.mp3"
         run(["ffmpeg", "-y", "-i", str(joined), "-ar", "44100", "-ac", "1", str(out)])
     (folder / "timing.json").write_text(json.dumps({"chunks": timing}, indent=1) + "\n")
