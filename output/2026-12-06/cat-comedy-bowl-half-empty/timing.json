@@ -1,0 +1,574 @@
+{
+ "chunks": [
+  {
+   "text": "Pepper.",
+   "start": 0.0,
+   "end": 0.651,
+   "words": [
+    {
+     "w": "Pepper.",
+     "start": 0.0,
+     "end": 0.651
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "The bowl is empty.",
+   "start": 0.911,
+   "end": 2.383,
+   "words": [
+    {
+     "w": "The",
+     "start": 0.911,
+     "end": 1.238
+    },
+    {
+     "w": "bowl",
+     "start": 1.238,
+     "end": 1.647
+    },
+    {
+     "w": "is",
+     "start": 1.647,
+     "end": 1.892
+    },
+    {
+     "w": "empty.",
+     "start": 1.892,
+     "end": 2.383
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "This is an emergency.",
+   "start": 2.643,
+   "end": 4.349,
+   "words": [
+    {
+     "w": "This",
+     "start": 2.643,
+     "end": 3.049
+    },
+    {
+     "w": "is",
+     "start": 3.049,
+     "end": 3.293
+    },
+    {
+     "w": "an",
+     "start": 3.293,
+     "end": 3.537
+    },
+    {
+     "w": "emergency.",
+     "start": 3.537,
+     "end": 4.349
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "Biscuit.",
+   "start": 4.629,
+   "end": 5.632,
+   "words": [
+    {
+     "w": "Biscuit.",
+     "start": 4.629,
+     "end": 5.632
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "It is half full.",
+   "start": 5.892,
+   "end": 7.087,
+   "words": [
+    {
+     "w": "It",
+     "start": 5.892,
+     "end": 6.116
+    },
+    {
+     "w": "is",
+     "start": 6.116,
+     "end": 6.34
+    },
+    {
+     "w": "half",
+     "start": 6.34,
+     "end": 6.713
+    },
+    {
+     "w": "full.",
+     "start": 6.713,
+     "end": 7.087
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "Half full is basically empty.",
+   "start": 7.367,
+   "end": 9.436,
+   "words": [
+    {
+     "w": "Half",
+     "start": 7.367,
+     "end": 7.723
+    },
+    {
+     "w": "full",
+     "start": 7.723,
+     "end": 8.08
+    },
+    {
+     "w": "is",
+     "start": 8.08,
+     "end": 8.294
+    },
+    {
+     "w": "basically",
+     "start": 8.294,
+     "end": 9.008
+    },
+    {
+     "w": "empty.",
+     "start": 9.008,
+     "end": 9.436
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "Which is basically starvation.",
+   "start": 9.696,
+   "end": 11.787,
+   "words": [
+    {
+     "w": "Which",
+     "start": 9.696,
+     "end": 10.114
+    },
+    {
+     "w": "is",
+     "start": 10.114,
+     "end": 10.323
+    },
+    {
+     "w": "basically",
+     "start": 10.323,
+     "end": 11.02
+    },
+    {
+     "w": "starvation.",
+     "start": 11.02,
+     "end": 11.787
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "I did not touch the bowl!",
+   "start": 12.067,
+   "end": 14.008,
+   "words": [
+    {
+     "w": "I",
+     "start": 12.067,
+     "end": 12.222
+    },
+    {
+     "w": "did",
+     "start": 12.222,
+     "end": 12.533
+    },
+    {
+     "w": "not",
+     "start": 12.533,
+     "end": 12.843
+    },
+    {
+     "w": "touch",
+     "start": 12.843,
+     "end": 13.309
+    },
+    {
+     "w": "the",
+     "start": 13.309,
+     "end": 13.62
+    },
+    {
+     "w": "bowl!",
+     "start": 13.62,
+     "end": 14.008
+    }
+   ],
+   "who": "noodle"
+  },
+  {
+   "text": "Nobody asked, Noodle.",
+   "start": 14.288,
+   "end": 16.208,
+   "words": [
+    {
+     "w": "Nobody",
+     "start": 14.288,
+     "end": 14.96
+    },
+    {
+     "w": "asked,",
+     "start": 14.96,
+     "end": 15.536
+    },
+    {
+     "w": "Noodle.",
+     "start": 15.536,
+     "end": 16.208
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "It was already empty when I ate it!",
+   "start": 16.488,
+   "end": 18.771,
+   "words": [
+    {
+     "w": "It",
+     "start": 16.488,
+     "end": 16.684
+    },
+    {
+     "w": "was",
+     "start": 16.684,
+     "end": 16.945
+    },
+    {
+     "w": "already",
+     "start": 16.945,
+     "end": 17.466
+    },
+    {
+     "w": "empty",
+     "start": 17.466,
+     "end": 17.858
+    },
+    {
+     "w": "when",
+     "start": 17.858,
+     "end": 18.184
+    },
+    {
+     "w": "I",
+     "start": 18.184,
+     "end": 18.314
+    },
+    {
+     "w": "ate",
+     "start": 18.314,
+     "end": 18.575
+    },
+    {
+     "w": "it!",
+     "start": 18.575,
+     "end": 18.771
+    }
+   ],
+   "who": "noodle"
+  },
+  {
+   "text": "So it WAS empty!",
+   "start": 19.051,
+   "end": 20.331,
+   "words": [
+    {
+     "w": "So",
+     "start": 19.051,
+     "end": 19.291
+    },
+    {
+     "w": "it",
+     "start": 19.291,
+     "end": 19.531
+    },
+    {
+     "w": "WAS",
+     "start": 19.531,
+     "end": 19.851
+    },
+    {
+     "w": "empty!",
+     "start": 19.851,
+     "end": 20.331
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "It was half full.",
+   "start": 20.611,
+   "end": 21.869,
+   "words": [
+    {
+     "w": "It",
+     "start": 20.611,
+     "end": 20.833
+    },
+    {
+     "w": "was",
+     "start": 20.833,
+     "end": 21.129
+    },
+    {
+     "w": "half",
+     "start": 21.129,
+     "end": 21.499
+    },
+    {
+     "w": "full.",
+     "start": 21.499,
+     "end": 21.869
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "Then Noodle happened.",
+   "start": 22.129,
+   "end": 23.58,
+   "words": [
+    {
+     "w": "Then",
+     "start": 22.129,
+     "end": 22.475
+    },
+    {
+     "w": "Noodle",
+     "start": 22.475,
+     "end": 22.958
+    },
+    {
+     "w": "happened.",
+     "start": 22.958,
+     "end": 23.58
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "New plan.",
+   "start": 23.86,
+   "end": 24.82,
+   "words": [
+    {
+     "w": "New",
+     "start": 23.86,
+     "end": 24.287
+    },
+    {
+     "w": "plan.",
+     "start": 24.287,
+     "end": 24.82
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "We scream at the human until food appears.",
+   "start": 25.08,
+   "end": 27.661,
+   "words": [
+    {
+     "w": "We",
+     "start": 25.08,
+     "end": 25.264
+    },
+    {
+     "w": "scream",
+     "start": 25.264,
+     "end": 25.695
+    },
+    {
+     "w": "at",
+     "start": 25.695,
+     "end": 25.879
+    },
+    {
+     "w": "the",
+     "start": 25.879,
+     "end": 26.125
+    },
+    {
+     "w": "human",
+     "start": 26.125,
+     "end": 26.494
+    },
+    {
+     "w": "until",
+     "start": 26.494,
+     "end": 26.862
+    },
+    {
+     "w": "food",
+     "start": 26.862,
+     "end": 27.17
+    },
+    {
+     "w": "appears.",
+     "start": 27.17,
+     "end": 27.661
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "That plan failed yesterday.",
+   "start": 27.941,
+   "end": 30.053,
+   "words": [
+    {
+     "w": "That",
+     "start": 27.941,
+     "end": 28.332
+    },
+    {
+     "w": "plan",
+     "start": 28.332,
+     "end": 28.724
+    },
+    {
+     "w": "failed",
+     "start": 28.724,
+     "end": 29.271
+    },
+    {
+     "w": "yesterday.",
+     "start": 29.271,
+     "end": 30.053
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "It worked at three in the morning.",
+   "start": 30.333,
+   "end": 32.253,
+   "words": [
+    {
+     "w": "It",
+     "start": 30.333,
+     "end": 30.503
+    },
+    {
+     "w": "worked",
+     "start": 30.503,
+     "end": 30.898
+    },
+    {
+     "w": "at",
+     "start": 30.898,
+     "end": 31.067
+    },
+    {
+     "w": "three",
+     "start": 31.067,
+     "end": 31.406
+    },
+    {
+     "w": "in",
+     "start": 31.406,
+     "end": 31.576
+    },
+    {
+     "w": "the",
+     "start": 31.576,
+     "end": 31.802
+    },
+    {
+     "w": "morning.",
+     "start": 31.802,
+     "end": 32.253
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "He fed you to make you stop.",
+   "start": 32.533,
+   "end": 34.56,
+   "words": [
+    {
+     "w": "He",
+     "start": 32.533,
+     "end": 32.75
+    },
+    {
+     "w": "fed",
+     "start": 32.75,
+     "end": 33.04
+    },
+    {
+     "w": "you",
+     "start": 33.04,
+     "end": 33.33
+    },
+    {
+     "w": "to",
+     "start": 33.33,
+     "end": 33.547
+    },
+    {
+     "w": "make",
+     "start": 33.547,
+     "end": 33.909
+    },
+    {
+     "w": "you",
+     "start": 33.909,
+     "end": 34.198
+    },
+    {
+     "w": "stop.",
+     "start": 34.198,
+     "end": 34.56
+    }
+   ],
+   "who": "pepper"
+  },
+  {
+   "text": "Exactly.",
+   "start": 34.84,
+   "end": 35.779,
+   "words": [
+    {
+     "w": "Exactly.",
+     "start": 34.84,
+     "end": 35.779
+    }
+   ],
+   "who": "biscuit"
+  },
+  {
+   "text": "It worked.",
+   "start": 36.039,
+   "end": 36.892,
+   "words": [
+    {
+     "w": "It",
+     "start": 36.039,
+     "end": 36.295
+    },
+    {
+     "w": "worked.",
+     "start": 36.295,
+     "end": 36.892
+    }
+   ],
+   "who": "biscuit"
+  }
+ ]
+}

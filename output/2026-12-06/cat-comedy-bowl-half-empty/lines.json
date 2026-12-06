@@ -1,0 +1,54 @@
+[
+  {
+    "who": "biscuit",
+    "text": "Pepper. The bowl is empty. This is an emergency."
+  },
+  {
+    "who": "pepper",
+    "text": "Biscuit. It is half full."
+  },
+  {
+    "who": "biscuit",
+    "text": "Half full is basically empty. Which is basically starvation."
+  },
+  {
+    "who": "noodle",
+    "text": "I did not touch the bowl!"
+  },
+  {
+    "who": "pepper",
+    "text": "Nobody asked, Noodle."
+  },
+  {
+    "who": "noodle",
+    "text": "It was already empty when I ate it!"
+  },
+  {
+    "who": "biscuit",
+    "text": "So it WAS empty!"
+  },
+  {
+    "who": "pepper",
+    "text": "It was half full. Then Noodle happened."
+  },
+  {
+    "who": "biscuit",
+    "text": "New plan. We scream at the human until food appears."
+  },
+  {
+    "who": "pepper",
+    "text": "That plan failed yesterday."
+  },
+  {
+    "who": "biscuit",
+    "text": "It worked at three in the morning."
+  },
+  {
+    "who": "pepper",
+    "text": "He fed you to make you stop."
+  },
+  {
+    "who": "biscuit",
+    "text": "Exactly. It worked."
+  }
+]
