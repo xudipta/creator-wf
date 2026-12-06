@@ -1,14 +1,14 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig, spring} from 'remotion';
 import {Cat, Emote} from './Cat.jsx';
-import {Kitchen, Bowl} from './Kitchen.jsx';
+import {Kitchen, Bowl, Tree} from './Kitchen.jsx';
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const FONT = '"Arial Black", "DejaVu Sans", "Liberation Sans", sans-serif';
 
 // Bowl food level over time from fx events [{t, key, value}] (eases over 0.5 s, like the Pillow engine).
-const bowlAt = (fx, t) => {
-  const ev = fx.filter((e) => e.key === 'bowl').sort((a, b) => a.t - b.t);
+const bowlAt = (fx, t, key = 'bowl') => {
+  const ev = fx.filter((e) => e.key === key).sort((a, b) => a.t - b.t);
   if (!ev.length) return {level: 1, shake: 0};
   let value = ev[0].t < 0.05 ? ev[0].value : 1, old = value, shake = 0;
   for (const e of ev) {
@@ -66,6 +66,9 @@ export const Main = (p) => {
   const zoom = 1 + (t / (p.frames / fps)) * 0.035 + punch * 0.035;
   const camX = Math.sin(t * 55) * 9 * thud, camY = Math.cos(t * 61) * 9 * thud;
   const bowl = bowlAt(p.fx, t);
+  const hasTree = p.fx.some((e) => e.key === 'tree');
+  const hasBowl = p.fx.some((e) => e.key === 'bowl') || !hasTree;
+  const tree = bowlAt(p.fx, t, 'tree');
   const level = p.levels[Math.min(frame, p.levels.length - 1)] || 0;
 
   return (
@@ -77,7 +80,8 @@ export const Main = (p) => {
           <AbsoluteFill style={{background: `linear-gradient(${160 + Math.sin(t * theme.motion * 6) * 20}deg, #${theme.bg}, #${theme.bg2}, #${theme.bg})`}}/>
         )}
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute', inset: 0}}>
-          {p.scene === 'kitchen' && <Bowl cx={W / 2} base={counterY - 26} level={bowl.level} shake={bowl.shake} t={t}/>}
+          {p.scene === 'kitchen' && hasBowl && <Bowl cx={W / 2} base={counterY - 26} level={bowl.level} shake={bowl.shake} t={t}/>}
+          {p.scene === 'kitchen' && hasTree && <Tree cx={W / 2} base={counterY - 26} level={tree.level} wobble={tree.shake} t={t}/>}
           {p.names.map((name, i) => {
             const mine = p.chunks.filter((c) => c.who === name && c.start <= t).pop();
             const other = p.chunks.filter((c) => c.who && c.who !== name && c.start <= t).pop();

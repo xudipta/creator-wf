@@ -96,3 +96,25 @@ export const Bowl = ({cx, base, level, shake, t}) => {
     </g>
   );
 };
+
+// Tabletop Christmas tree. level 0 = standing, 1 = fallen over the counter edge; it wobbles while moving.
+export const Tree = ({cx, base, level, wobble, t}) => {
+  const lv = clamp(level);
+  const ang = lv * 78 + Math.sin(t * 22) * 7 * wobble * (1 - lv * 0.6);
+  const blink = (i) => 0.55 + 0.45 * Math.sin(t * 5 + i * 1.9);
+  const tiers = [[0, 150, 52], [-62, 118, 70], [-118, 86, 88], [-166, 56, 102]];
+  const baubles = [[-52, -40, '#e53935'], [48, -78, '#ffd54f'], [-30, -110, '#42a5f5'], [34, -138, '#e53935'], [-6, -170, '#ffd54f'], [-70, -18, '#ffd54f'], [66, -22, '#42a5f5']];
+  return (
+    <g transform={`translate(${cx} ${base + lv * 40}) rotate(${ang})`}>
+      <ellipse cx="0" cy="2" rx="120" ry="10" fill="#281c14" opacity={0.5 * (1 - lv)}/>
+      <rect x="-14" y="-30" width="28" height="34" fill="#6d4c2c"/>
+      <path d="M-44 4 H44 L36 -26 H-36 Z" fill="#c62828" stroke="#8e1b1b" strokeWidth="4" strokeLinejoin="round"/>
+      {tiers.map(([y, w, h], i) => (
+        <path key={i} d={`M${-w} ${y - 20} L0 ${y - 20 - h - 40} L${w} ${y - 20} Q0 ${y - 4} ${-w} ${y - 20} Z`} fill={i % 2 ? '#2e7d32' : '#388e3c'} stroke="#1b5e20" strokeWidth="5" strokeLinejoin="round"/>
+      ))}
+      <path d="M-100 -50 Q-30 -20 0 -80 Q40 -30 98 -70" stroke="#ffd54f" strokeWidth="7" fill="none" strokeLinecap="round" opacity=".9"/>
+      {baubles.map(([x, y, c], i) => <circle key={i} cx={x} cy={y} r="11" fill={c} stroke="#fff" strokeWidth="2.5" strokeOpacity=".6" opacity={blink(i)}/>)}
+      <path d="M0 -258 l12 26 l28 4 l-20 20 l5 28 l-25 -14 l-25 14 l5 -28 l-20 -20 l28 -4 z" fill="#ffd54f" stroke="#e0a400" strokeWidth="4" strokeLinejoin="round" transform="translate(0 -4)"/>
+    </g>
+  );
+};
