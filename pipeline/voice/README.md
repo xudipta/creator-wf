@@ -16,3 +16,7 @@ Engine, voice and speed come from the channel's "Voice settings" in `profile.md`
 If the main engine fails, the fallback engine runs and the tool warns. Do not publish a fallback-voice video: re-run with the main engine first.
 
 To add an engine, add a function to `ENGINES` in `voice.py`. A paid voice (for example ElevenLabs) would be one more function.
+
+## Dialogue
+
+If the folder has `lines.json`, every line is spoken by its character. With the kokoro engine, each speaker uses `voice` and `speed` from the channel's `cast.json`; other engines use the profile voice. `timing.json` records `who` for each chunk, with a short extra pause when the speaker changes.

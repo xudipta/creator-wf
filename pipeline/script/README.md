@@ -11,3 +11,7 @@ On the free tier, writing is done by Claude in a session. Use `prompt.md` as the
 The tool validates against limits it reads from the profile (word range, caption length, hashtag count) and writes `output/<date>/<channel>-<slug>/` with `script.txt`, `caption.txt`, `hashtags.txt` and `meta.json`.
 
 To swap in a paid model later, replace only the step that produces `result.json`.
+
+## Dialogue
+
+Instead of `script`, a result can carry `lines`: `[{"who": "biscuit", "text": "..."}]`. `who` must be a character in the channel's `cast.json`. The step writes `lines.json`, sets `script.txt` to the joined text (so the word-count check still applies) and fills `cast` from the speakers. The voice step then uses each character's own voice and speed from `cast.json` (kokoro engine), and the visuals step lets the speaking character gesture while the others react. Captions take the speaker's `caption` colour.

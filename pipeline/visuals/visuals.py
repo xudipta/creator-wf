@@ -40,7 +40,7 @@ def ass_time(sec):
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
 
-def build_ass(timing, total, size, family, fsize, fg, accent, y):
+def build_ass(timing, total, size, family, fsize, fg, accent, y, colors=None):
     """Captions as ASS: each chunk pops in, unspoken words are dim, each word lights up as it is spoken."""
     w, h = size.split("x")
     out = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 0", "",
@@ -56,7 +56,11 @@ def build_ass(timing, total, size, family, fsize, fg, accent, y):
         for j, wd in enumerate(c["words"]):
             cs = max(1, int(round(bounds[j + 1] * 100)) - int(round(bounds[j] * 100)))
             tags += f"{{\\k{cs}}}{wd['w']} "
-        hook = f"\\1c{ass_color(accent)}" if i == 0 else ""
+        who_color = (colors or {}).get(c.get("who"))
+        if who_color:
+            hook = f"\\1c{ass_color(who_color)}\\2c{ass_color(who_color)}"
+        else:
+            hook = f"\\1c{ass_color(accent)}" if i == 0 else ""
         pop = f"\\an5\\pos({int(w) // 2},{y})\\fad(90,60)\\fscx88\\fscy88\\t(0,160,\\fscx100\\fscy100){hook}"
         out.append(f"Dialogue: 0,{ass_time(c['start'])},{ass_time(end)},Cap,,0,0,0,,{{{pop}}}{tags.strip()}")
     return "\n".join(out) + "\n"
@@ -137,11 +141,15 @@ def main():
                                   str(folder / "voice.mp3")], check=True, capture_output=True, text=True).stdout)
     tail = 0.6
     starts = [c["start"] for c in timing]
+    caption_colors = {n: sp["caption"] for n, sp in specs.items() if sp.get("caption")}
+    bad = sorted({c["who"] for c in timing if c.get("who") and char_name == "cast" and c["who"] not in names})
+    if bad:
+        sys.exit(f"speakers {bad} are not in the cast {names}")
     family = FONT_FAMILY.get(Path(font).stem, "DejaVu Sans")
 
     with tempfile.TemporaryDirectory() as tmp:
         ass = Path(tmp) / "captions.ass"
-        ass.write_text(build_ass(timing, total, size, family, fsize, fg, accent, int(size.split("x")[1]) * 45 // 100))
+        ass.write_text(build_ass(timing, total, size, family, fsize, fg, accent, int(size.split("x")[1]) * 45 // 100, caption_colors))
         filters = [f"subtitles=filename='{esc_path(ass)}':fontsdir='{esc_path(Path(font).parent)}'"]
         if bar:
             filters.append(f"drawbox=x=0:y=ih-16:w='iw*min(1,t/{total:.3f})':h=16:color=0x{accent}@0.9:t=fill")
@@ -161,7 +169,8 @@ def main():
             def beat_at(x):
                 idx = max([k for k, st in enumerate(starts) if st <= x] or [0])
                 nxt = starts[idx + 1] if idx + 1 < len(starts) else total
-                return {"idx": idx, "since": max(0.0, x - starts[idx]), "dur": max(0.3, nxt - starts[idx])}
+                return {"idx": idx, "since": max(0.0, x - starts[idx]), "dur": max(0.3, nxt - starts[idx]),
+                        "speaker": timing[idx].get("who")}
             level = envelope(folder / "voice.mp3", fps, n)
             graph = (f"[0:v][2:v]overlay=x=(W-w)/2:y=H-h-40:shortest=1[b];[b]{','.join(filters)}[v]")
             err = Path(tmp) / "ffmpeg.log"

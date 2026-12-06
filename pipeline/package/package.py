@@ -94,13 +94,17 @@ def main():
     (folder / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
     read = lambda f: (folder / f).read_text().strip() if (folder / f).is_file() else "(missing)"
+    if (folder / "lines.json").is_file():  # dialogue: show who says what
+        script_text = "\n".join(f"**{ln['who']}:** {ln['text']}" for ln in json.loads((folder / "lines.json").read_text()))
+    else:
+        script_text = read("script.txt")
     review = [f"# Review: {meta['channel']} / {meta['slug']}", "",
               f"Status: **{status}**", ""]
     if problems:
         review += ["## Problems (fix before upload)"] + [f"- {p}" for p in problems] + [""]
     if notes:
         review += ["## Notes"] + [f"- {n}" for n in notes] + [""]
-    review += ["## Script", "", read("script.txt"), "", "## Caption", "", read("caption.txt"), "",
+    review += ["## Script", "", script_text, "", "## Caption", "", read("caption.txt"), "",
                "## Hashtags", "", read("hashtags.txt"), "", "## Details", "",
                f"- Date: {meta.get('date', '?')}",
                f"- Words: {meta.get('words', '?')}",

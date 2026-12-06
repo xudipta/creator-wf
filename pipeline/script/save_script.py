@@ -31,6 +31,19 @@ def main():
     (cap_max,) = limit(profile, r"max (\d+) characters", (10**6,))
     h_lo, h_hi = limit(profile, r"(\d+) to (\d+) total", (0, 10**6))
     errors = []
+    lines = data.get("lines")
+    if lines is not None:
+        cast_file = ROOT / "channels" / a.channel / "cast.json"
+        known = set(json.loads(cast_file.read_text())) if cast_file.is_file() else set()
+        if not isinstance(lines, list) or not lines:
+            errors.append("lines must be a non-empty list of {who, text}")
+            lines = []
+        for i, ln in enumerate(lines, 1):
+            if not isinstance(ln, dict) or not str(ln.get("text", "")).strip() or not ln.get("who"):
+                errors.append(f"line {i} needs who and text")
+            elif known and ln["who"] not in known:
+                errors.append(f"line {i}: unknown character {ln['who']!r} (known: {sorted(known)})")
+        data["script"] = " ".join(str(ln.get("text", "")).strip() for ln in lines if isinstance(ln, dict))
     words = len(data.get("script", "").split())
     if not lo <= words <= hi:
         errors.append(f"script has {words} words, expected {lo} to {hi}")
@@ -50,6 +63,10 @@ def main():
     (out / "script.txt").write_text(data["script"].strip() + "\n")
     (out / "caption.txt").write_text(data["caption"].strip() + "\n")
     (out / "hashtags.txt").write_text(" ".join(tags) + "\n")
+    if lines:
+        (out / "lines.json").write_text(json.dumps(lines, indent=2) + "\n")
+        speakers = list(dict.fromkeys(ln["who"] for ln in lines))
+        data["cast"] = list(dict.fromkeys(list(data.get("cast") or []) + speakers)) if data.get("cast") else speakers
     meta = {"channel": a.channel, "slug": a.slug, "date": a.date, "words": words, "idea": data.get("idea", "")}
     if isinstance(data.get("cast"), list) and data["cast"]:
         meta["cast"] = [str(c) for c in data["cast"]]
