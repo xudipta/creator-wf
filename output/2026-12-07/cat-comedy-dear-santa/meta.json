@@ -1,0 +1,21 @@
+{
+  "channel": "cat-comedy",
+  "slug": "dear-santa",
+  "date": "2026-12-07",
+  "words": 69,
+  "idea": "Cats and Christmas trend; approved in chat",
+  "cast": [
+    "biscuit",
+    "pepper",
+    "noodle"
+  ],
+  "voice_engine": "kokoro",
+  "voice": "am_michael",
+  "voice_seconds": 37.88,
+  "video_seconds": 38.48,
+  "video_size": "1080x1920",
+  "chunks": 21,
+  "engine": "remotion",
+  "issue": 48,
+  "status": "ready"
+}
