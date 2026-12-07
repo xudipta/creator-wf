@@ -1,0 +1,53 @@
+[
+  {
+    "who": "biscuit",
+    "text": "I left Santa cookies. I ate them. Same thing.",
+    "sfx": "crunch",
+    "sfx_at": 1.6
+  },
+  {
+    "who": "pepper",
+    "text": "That is not how presents work."
+  },
+  {
+    "who": "noodle",
+    "text": "Dear Santa. I want a laser dot.",
+    "sfx": "pop"
+  },
+  {
+    "who": "biscuit",
+    "text": "Dear Santa. The turkey. The whole turkey. And the other turkey.",
+    "emote": "!"
+  },
+  {
+    "who": "pepper",
+    "text": "Dear Santa. Please bring Biscuit a salad."
+  },
+  {
+    "who": "biscuit",
+    "text": "SALAD? Santa and I have history. I left him cookies.",
+    "emote": "!?",
+    "sfx": "boing"
+  },
+  {
+    "who": "pepper",
+    "text": "You ate them.",
+    "pause": 0.6
+  },
+  {
+    "who": "noodle",
+    "text": "Santa wrote back!",
+    "sfx": "ding"
+  },
+  {
+    "who": "noodle",
+    "text": "Cookies: eaten by Biscuit. Turkey: eaten by me. Salad: enclosed."
+  },
+  {
+    "who": "biscuit",
+    "text": "...I respect him.",
+    "pause": 0.9,
+    "sfx": "sad",
+    "sfx_at": 1.4
+  }
+]

@@ -29,13 +29,13 @@ const Captions = ({chunks, t, fps, W, H, theme, colors}) => {
   const who = colors[c.who] || '#' + theme.accent;
   return (
     <div style={{position: 'absolute', left: 70, right: 70, top: H * theme.captionPct / 100, transform: `translateY(-50%) scale(${0.82 + 0.18 * pop})`, opacity: clamp(since / 0.08),
-      display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: `0 ${theme.fontSize * 0.28}px`, fontFamily: FONT, fontWeight: 900, fontSize: theme.fontSize, lineHeight: 1.18, textAlign: 'center'}}>
+      fontFamily: FONT, fontWeight: 900, fontSize: theme.fontSize, lineHeight: 1.18, textAlign: 'center'}}>
       {c.words.map((w, i) => {
         const on = t >= w.start;
         const k = on ? spring({frame: (t - w.start) * fps, fps, config: {damping: 9, stiffness: 260}}) : 0;
         return (
-          <span key={i} style={{color: on ? who : '#' + theme.fg, opacity: on ? 1 : 0.55, display: 'inline-block', transform: `scale(${1 + 0.14 * Math.sin(Math.PI * clamp((t - w.start) / 0.25)) * (on ? 1 : 0)}) translateY(${(1 - k) * 10}px)`,
-            WebkitTextStroke: `${theme.fontSize * 0.09}px #1a0f0a`, paintOrder: 'stroke fill', textShadow: '0 6px 0 rgba(0,0,0,.45)'}}>{w.w}</span>
+          <React.Fragment key={i}>{i > 0 ? ' ' : ''}<span style={{color: on ? who : '#' + theme.fg, opacity: on ? 1 : 0.55, display: 'inline-block', margin: '0 0.1em', transform: `scale(${1 + 0.14 * Math.sin(Math.PI * clamp((t - w.start) / 0.25)) * (on ? 1 : 0)}) translateY(${(1 - k) * 10}px)`,
+            WebkitTextStroke: `${theme.fontSize * 0.09}px #1a0f0a`, paintOrder: 'stroke fill', textShadow: '0 6px 0 rgba(0,0,0,.45)'}}>{w.w}</span></React.Fragment>
         );
       })}
     </div>
